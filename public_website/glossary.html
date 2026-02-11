@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="قاموس المصطلحات - جميع مصطلحات البوابات المنطقية بالعربية والإنجليزية">
+    <title>قاموس المصطلحات - البوابات المنطقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glossary-header { text-align: center; margin: 2rem 0 3rem; }
+        .glossary-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .glossary-header p { color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+        
+        .search-box { max-width: 500px; margin: 0 auto 2rem; position: relative; }
+        .search-box input { width: 100%; padding: 1rem 1rem 1rem 3rem; font-size: 1.1rem; background: var(--dark-surface); border: 2px solid var(--glass-border); border-radius: 16px; color: var(--text-primary); font-family: inherit; }
+        .search-box input:focus { border-color: var(--primary-color); outline: none; }
+        .search-box i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        
+        .category-tabs { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+        .category-tab { padding: 0.75rem 1.5rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-secondary); cursor: pointer; transition: all 0.3s; font-weight: 500; }
+        .category-tab:hover, .category-tab.active { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+        
+        .terms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
+        
+        .term-card { background: var(--dark-surface); border: 1px solid var(--glass-border); border-radius: 16px; overflow: hidden; transition: all 0.3s; }
+        .term-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary-color); }
+        
+        .term-header { padding: 1.25rem; background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(16,185,129,0.1)); border-bottom: 1px solid var(--glass-border); }
+        .term-english { font-size: 1.4rem; font-weight: 700; color: var(--primary-light); font-family: 'Segoe UI', sans-serif; direction: ltr; text-align: left; }
+        .term-arabic { font-size: 1.1rem; color: var(--text-secondary); margin-top: 0.25rem; }
+        .term-phonetic { font-size: 0.85rem; color: var(--text-muted); font-style: italic; direction: ltr; text-align: left; margin-top: 0.25rem; }
+        
+        .term-body { padding: 1.25rem; }
+        .term-definition { color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem; }
+        
+        .term-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .term-tag { padding: 0.25rem 0.75rem; background: var(--glass-bg); border-radius: 20px; font-size: 0.8rem; color: var(--text-muted); }
+        .term-tag.gate { background: rgba(99,102,241,0.2); color: var(--primary-light); }
+        .term-tag.circuit { background: rgba(16,185,129,0.2); color: var(--secondary-color); }
+        .term-tag.programming { background: rgba(245,158,11,0.2); color: var(--accent-color); }
+        .term-tag.hardware { background: rgba(236,72,153,0.2); color: #ec4899; }
+        
+        .alphabet-nav { display: flex; gap: 0.25rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; padding: 1rem; background: var(--dark-surface); border-radius: 12px; }
+        .alphabet-nav button { width: 36px; height: 36px; border: none; background: transparent; color: var(--text-secondary); border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .alphabet-nav button:hover { background: var(--primary-color); color: white; }
+        .alphabet-nav button.has-terms { color: var(--primary-light); }
+        
+        .no-results { text-align: center; padding: 3rem; color: var(--text-muted); }
+        .no-results i { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+        
+        .stats-bar { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .stat-item { text-align: center; padding: 1rem 1.5rem; background: var(--glass-bg); border-radius: 12px; }
+        .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--primary-light); }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="builder.html"><i class="fas fa-drafting-compass"></i> المنشئ</a></li>
+                <li><a href="karnaugh.html"><i class="fas fa-th"></i> K-Map</a></li>
+                <li><a href="flipflops.html"><i class="fas fa-memory"></i> Flip-Flops</a></li>
+                <li><a href="quiz.html"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                <li><a href="glossary.html" class="active"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="about.html"><i class="fas fa-users"></i> الفريق</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="glossary-header">
+            <h1 class="text-gradient"><i class="fas fa-book"></i> قاموس المصطلحات</h1>
+            <p>جميع المصطلحات التقنية المتعلقة بالبوابات المنطقية والإلكترونيات الرقمية</p>
+        </section>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="totalTerms">0</div>
+                <div class="stat-label">مصطلح</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4</div>
+                <div class="stat-label">تصنيفات</div>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="ابحث عن مصطلح بالعربية أو الإنجليزية..." oninput="filterTerms()">
+        </div>
+
+        <div class="category-tabs">
+            <button class="category-tab active" onclick="filterByCategory('all')">الكل</button>
+            <button class="category-tab" onclick="filterByCategory('gate')"><i class="fas fa-project-diagram"></i> البوابات</button>
+            <button class="category-tab" onclick="filterByCategory('circuit')"><i class="fas fa-microchip"></i> الدوائر</button>
+            <button class="category-tab" onclick="filterByCategory('programming')"><i class="fas fa-code"></i> البرمجة</button>
+            <button class="category-tab" onclick="filterByCategory('hardware')"><i class="fas fa-memory"></i> العتاد</button>
+        </div>
+
+        <div class="alphabet-nav" id="alphabetNav"></div>
+
+        <div class="terms-grid" id="termsGrid"></div>
+        
+        <div class="no-results" id="noResults" style="display: none;">
+            <i class="fas fa-search"></i>
+            <h3>لا توجد نتائج</h3>
+            <p>جرب البحث بكلمة أخرى</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>, with support from Artificial Intelligence, Group 5, Information Technology Department, Level One.
+        </p>
+    </footer>
+
+    <script>
+        const glossary = [
+            // البوابات المنطقية
+            { en: 'AND Gate', ar: 'بوابة AND', phonetic: 'آند جيت', def: 'بوابة منطقية تُخرج 1 فقط عندما تكون جميع مدخلاتها 1. تُستخدم للتحقق من تحقق شرطين معاً.', tags: ['gate'] },
+            { en: 'OR Gate', ar: 'بوابة OR', phonetic: 'أور جيت', def: 'بوابة منطقية تُخرج 1 عندما يكون أي مدخل 1. تُستخدم للتحقق من تحقق شرط واحد على الأقل.', tags: ['gate'] },
+            { en: 'NOT Gate', ar: 'بوابة NOT / العاكس', phonetic: 'نوت جيت', def: 'بوابة منطقية تعكس قيمة المدخل. تُخرج 1 إذا كان المدخل 0 والعكس.', tags: ['gate'] },
+            { en: 'XOR Gate', ar: 'بوابة XOR / أو الحصرية', phonetic: 'إكس أور جيت', def: 'بوابة منطقية تُخرج 1 فقط عندما تكون المدخلات مختلفة.', tags: ['gate'] },
+            { en: 'NAND Gate', ar: 'بوابة NAND', phonetic: 'ناند جيت', def: 'عكس بوابة AND. تُخرج 0 فقط عندما تكون جميع المدخلات 1. بوابة عالمية.', tags: ['gate'] },
+            { en: 'NOR Gate', ar: 'بوابة NOR', phonetic: 'نور جيت', def: 'عكس بوابة OR. تُخرج 1 فقط عندما تكون جميع المدخلات 0. بوابة عالمية.', tags: ['gate'] },
+            { en: 'XNOR Gate', ar: 'بوابة XNOR', phonetic: 'إكس نور جيت', def: 'عكس بوابة XOR. تُخرج 1 عندما تكون المدخلات متساوية.', tags: ['gate'] },
+            { en: 'Universal Gate', ar: 'البوابة العالمية', phonetic: 'يونيفرسال جيت', def: 'بوابة يمكن استخدامها لبناء أي بوابة منطقية أخرى. NAND و NOR هما بوابتان عالميتان.', tags: ['gate'] },
+            
+            // الدوائر
+            { en: 'Truth Table', ar: 'جدول الحقيقة', phonetic: 'تروث تيبل', def: 'جدول يُظهر جميع الحالات الممكنة للمدخلات والمخرجات لدائرة منطقية.', tags: ['circuit'] },
+            { en: 'Half Adder', ar: 'الجامع النصفي', phonetic: 'هاف آدر', def: 'دائرة تجمع بتين وتُنتج Sum (باستخدام XOR) و Carry (باستخدام AND).', tags: ['circuit'] },
+            { en: 'Full Adder', ar: 'الجامع الكامل', phonetic: 'فول آدر', def: 'دائرة تجمع بتين مع Carry سابق. تتكون من نصفي جامع.', tags: ['circuit'] },
+            { en: 'Multiplexer (MUX)', ar: 'المضاعف / المحدد', phonetic: 'ملتي بلكسر', def: 'دائرة تختار مدخلاً واحداً من عدة مدخلات بناءً على خطوط التحديد.', tags: ['circuit'] },
+            { en: 'Demultiplexer (DEMUX)', ar: 'عاكس المضاعف', phonetic: 'دي ملتي بلكسر', def: 'دائرة توجه مدخلاً واحداً إلى أحد المخرجات المتعددة.', tags: ['circuit'] },
+            { en: 'Encoder', ar: 'المشفر', phonetic: 'إنكودر', def: 'دائرة تحول مدخلات متعددة إلى كود ثنائي مضغوط.', tags: ['circuit'] },
+            { en: 'Decoder', ar: 'فاك التشفير', phonetic: 'ديكودر', def: 'دائرة تحول كود ثنائي إلى مخرجات متعددة (عكس المشفر).', tags: ['circuit'] },
+            { en: 'Flip-Flop', ar: 'القلاب', phonetic: 'فليب فلوب', def: 'عنصر ذاكرة يخزن بت واحد. أساس بناء الذاكرة والعدادات.', tags: ['circuit'] },
+            { en: 'Latch', ar: 'المزلاج', phonetic: 'لاتش', def: 'دائرة تخزين بسيطة حساسة للمستوى، أساس بناء Flip-Flop.', tags: ['circuit'] },
+            { en: 'Register', ar: 'السجل', phonetic: 'ريجستر', def: 'مجموعة من Flip-Flops تخزن عدة بتات معاً.', tags: ['circuit'] },
+            { en: 'Counter', ar: 'العداد', phonetic: 'كاونتر', def: 'دائرة تعد النبضات. يمكن أن يكون تصاعدياً أو تنازلياً.', tags: ['circuit'] },
+            
+            // البرمجة
+            { en: 'Boolean Algebra', ar: 'الجبر البولياني', phonetic: 'بوليان ألجبرا', def: 'نظام رياضي يستخدم القيم المنطقية (صح/خطأ) والعمليات المنطقية.', tags: ['programming'] },
+            { en: 'Binary', ar: 'النظام الثنائي', phonetic: 'باينري', def: 'نظام عددي يستخدم رقمين فقط: 0 و 1. أساس عمل الحاسوب.', tags: ['programming'] },
+            { en: 'Bit', ar: 'بت', phonetic: 'بت', def: 'أصغر وحدة معلومات في الحاسوب. تمثل قيمة 0 أو 1.', tags: ['programming'] },
+            { en: 'Byte', ar: 'بايت', phonetic: 'بايت', def: '8 بتات. تُستخدم لتمثيل حرف واحد أو رقم من 0 إلى 255.', tags: ['programming'] },
+            { en: 'Hexadecimal', ar: 'النظام الست عشري', phonetic: 'هكساديسيمال', def: 'نظام عددي أساسه 16، يستخدم 0-9 و A-F. مفيد لتمثيل البيانات الثنائية.', tags: ['programming'] },
+            { en: 'Octal', ar: 'النظام الثماني', phonetic: 'أوكتال', def: 'نظام عددي أساسه 8، يستخدم الأرقام 0-7.', tags: ['programming'] },
+            { en: 'Bitwise Operation', ar: 'العملية على مستوى البتات', phonetic: 'بتوايز أوبريشن', def: 'عملية تُجرى على كل بت بشكل منفصل (AND, OR, XOR, NOT, Shift).', tags: ['programming'] },
+            { en: 'Logical Operator', ar: 'المعامل المنطقي', phonetic: 'لوجيكال أوبريتور', def: 'معاملات مثل && (AND)، || (OR)، ! (NOT) في لغات البرمجة.', tags: ['programming'] },
+            
+            // العتاد
+            { en: 'Transistor', ar: 'الترانزستور', phonetic: 'ترانزستور', def: 'مكون إلكتروني أساسي يعمل كمفتاح. أساس بناء البوابات المنطقية.', tags: ['hardware'] },
+            { en: 'Integrated Circuit (IC)', ar: 'الدائرة المتكاملة', phonetic: 'آي سي', def: 'رقاقة تحتوي على ملايين الترانزستورات. تُسمى أيضاً "شريحة".', tags: ['hardware'] },
+            { en: 'TTL', ar: 'منطق الترانزستور-ترانزستور', phonetic: 'تي تي إل', def: 'تقنية بناء دوائر منطقية باستخدام ترانزستورات ثنائية القطب.', tags: ['hardware'] },
+            { en: 'CMOS', ar: 'سي موس', phonetic: 'سي موس', def: 'تقنية بناء دوائر منطقية منخفضة الاستهلاك باستخدام ترانزستورات MOSFET.', tags: ['hardware'] },
+            { en: 'FPGA', ar: 'مصفوفة البوابات القابلة للبرمجة', phonetic: 'إف بي جي إيه', def: 'رقاقة يمكن برمجتها لتنفيذ أي دائرة منطقية.', tags: ['hardware'] },
+            { en: 'ASIC', ar: 'دائرة متكاملة مخصصة', phonetic: 'إيه إس آي سي', def: 'رقاقة مصممة خصيصاً لتطبيق معين.', tags: ['hardware'] },
+            { en: 'CPU', ar: 'وحدة المعالجة المركزية', phonetic: 'سي بي يو', def: 'دماغ الحاسوب. يحتوي على مليارات البوابات المنطقية.', tags: ['hardware'] },
+            { en: 'ALU', ar: 'وحدة الحساب والمنطق', phonetic: 'إيه إل يو', def: 'جزء من المعالج يُجري العمليات الحسابية والمنطقية.', tags: ['hardware'] },
+            { en: 'Clock Signal', ar: 'إشارة الساعة', phonetic: 'كلوك سيجنال', def: 'نبضات منتظمة تُزامن عمل الدوائر الرقمية.', tags: ['hardware'] },
+            { en: 'Logic Level', ar: 'المستوى المنطقي', phonetic: 'لوجيك ليفل', def: 'جهد كهربائي يمثل 0 (LOW) أو 1 (HIGH).', tags: ['hardware'] }
+        ];
+
+        let currentCategory = 'all';
+        let currentFilter = '';
+
+        function init() {
+            document.getElementById('totalTerms').textContent = glossary.length;
+            renderAlphabetNav();
+            renderTerms(glossary);
+        }
+
+        function renderAlphabetNav() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+            const nav = document.getElementById('alphabetNav');
+            
+            const termsWithLetter = new Set(glossary.map(t => t.en[0].toUpperCase()));
+            
+            nav.innerHTML = letters.map(letter => {
+                const hasTerms = termsWithLetter.has(letter);
+                return `<button class="${hasTerms ? 'has-terms' : ''}" onclick="scrollToLetter('${letter}')">${letter}</button>`;
+            }).join('');
+        }
+
+        function renderTerms(terms) {
+            const grid = document.getElementById('termsGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (terms.length === 0) {
+                grid.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            noResults.style.display = 'none';
+            
+            grid.innerHTML = terms.map(term => `
+                <div class="term-card" data-letter="${term.en[0].toUpperCase()}">
+                    <div class="term-header">
+                        <div class="term-english">${term.en}</div>
+                        <div class="term-arabic">${term.ar}</div>
+                        <div class="term-phonetic">/${term.phonetic}/</div>
+                    </div>
+                    <div class="term-body">
+                        <div class="term-definition">${term.def}</div>
+                        <div class="term-tags">
+                            ${term.tags.map(tag => `<span class="term-tag ${tag}">${getTagLabel(tag)}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getTagLabel(tag) {
+            const labels = { gate: 'بوابة', circuit: 'دائرة', programming: 'برمجة', hardware: 'عتاد' };
+            return labels[tag] || tag;
+        }
+
+        function filterTerms() {
+            const search = document.getElementById('searchInput').value.toLowerCase().trim();
+            currentFilter = search;
+            applyFilters();
+        }
+
+        function filterByCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let filtered = glossary;
+            
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(t => t.tags.includes(currentCategory));
+            }
+            
+            if (currentFilter) {
+                filtered = filtered.filter(t => 
+                    t.en.toLowerCase().includes(currentFilter) ||
+                    t.ar.includes(currentFilter) ||
+                    t.def.includes(currentFilter) ||
+                    t.phonetic.toLowerCase().includes(currentFilter)
+                );
+            }
+            
+            renderTerms(filtered);
+        }
+
+        function scrollToLetter(letter) {
+            const card = document.querySelector(`.term-card[data-letter="${letter}"]`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.style.animation = 'pulse 0.5s ease';
+                setTimeout(() => card.style.animation = '', 500);
+            }
+        }
+
+        init();
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,576 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار التفاعلي - البوابات المنطقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="builder.html"><i class="fas fa-drafting-compass"></i> المنشئ</a></li>
+                <li><a href="karnaugh.html"><i class="fas fa-th"></i> K-Map</a></li>
+                <li><a href="flipflops.html"><i class="fas fa-memory"></i> Flip-Flops</a></li>
+                <li><a href="quiz.html" class="active"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                <li><a href="glossary.html"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="about.html"><i class="fas fa-users"></i> الفريق</a></li>
+            </ul>
+        </div>
+    </nav>
+<style>
+        .quiz-glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Selection Screen */
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .type-card-modern {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .type-card-modern::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0; transition: 0.4s;
+        }
+        .type-card-modern:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-light);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        .type-card-modern:hover::before { opacity: 1; }
+        .type-icon-wrapper {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: var(--dark-bg);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; margin: 0 auto 1.5rem;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Quiz Interface */
+        .quiz-header-modern {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+            border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem;
+        }
+        .timer-modern {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 700;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .progress-container-modern {
+            width: 100%; height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px; overflow: hidden;
+            margin-top: 1rem;
+        }
+        .progress-bar-fill {
+            height: 100%; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%; transition: width 0.5s ease;
+        }
+
+        .question-card-modern {
+            animation: fadeIn 0.5s ease-out;
+        }
+        .q-text-modern {
+            font-size: 1.4rem; line-height: 1.6; margin-bottom: 2rem;
+            font-weight: 700; color: #fff;
+        }
+        .code-block-modern {
+            background: #1e1e1e; padding: 1.5rem; border-radius: 12px;
+            border-left: 4px solid var(--secondary-color);
+            margin-bottom: 2rem; font-family: 'Consolas', monospace; direction: ltr; text-align: left;
+            overflow-x: auto; font-size: 1.1rem;
+        }
+
+        .options-grid-modern {
+            display: grid; grid-template-columns: 1fr; gap: 1rem;
+            position: relative; z-index: 10;
+        }
+        .option-btn-modern {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 1.2rem; border-radius: 12px;
+            text-align: right; color: var(--text-secondary);
+            font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; gap: 1rem;
+            position: relative; overflow: hidden;
+            z-index: 5;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .option-btn-modern:hover:not(:disabled) {
+            background: rgba(255,255,255,0.1); transform: translateX(-5px);
+            border-color: var(--primary-light); color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .option-btn-modern:active:not(:disabled) {
+            transform: scale(0.98) translateX(-2px);
+        }
+        .option-marker {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.9rem;
+            pointer-events: none; /* Make clicks pass through to button */
+        }
+        
+        .option-btn-modern.correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important; color: #10b981 !important;
+        }
+        .option-btn-modern.wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important; color: #ef4444 !important; opacity: 0.7;
+        }
+
+        /* Result Screen */
+        .result-screen-modern {
+            text-align: center; padding: 2rem;
+            animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .score-circle {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) var(--percent), rgba(255,255,255,0.1) 0);
+            margin: 0 auto 2rem;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+        .score-circle::before {
+            content: ''; position: absolute; width: 130px; height: 130px;
+            background: var(--glass-bg); border-radius: 50%;
+        }
+        .score-text {
+            position: relative; font-size: 2.5rem; font-weight: 800; color: #fff;
+        }
+        .grade-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            padding: 0.5rem 2rem; border-radius: 50px;
+            color: white; font-weight: bold; font-size: 1.2rem;
+            display: inline-block; margin-bottom: 2rem;
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .confetti {
+            position: absolute; width: 10px; height: 10px; background: #ffd700;
+            animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+
+    <main class="container">
+        <!-- شاشة الاختيار -->
+        <div id="quizSelection">
+            <section class="section-header" style="margin-top:2rem">
+                <h1 class="text-gradient"><i class="fas fa-brain"></i> تحدي المعلومات</h1>
+                <p>اختر مسارك واختبر معلوماتك الآن</p>
+            </section>
+            
+            <div class="type-grid">
+                <div class="type-card-modern" onclick="startQuiz('programming')">
+                    <div class="type-icon-wrapper" style="color: #61dafb; border-color: rgba(97, 218, 251, 0.3);">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3><span style="color: #61dafb">C++</span> Programming</h3>
+                    <p style="color: var(--text-secondary); margin-top: 1rem;">اختبر مهاراتك في المعاملات المنطقية وحل المشكلات البرمجية.</p>
+                </div>
+                
+                <div class="type-card-modern" onclick="startQuiz('engineering')">
+                    <div class="type-icon-wrapper" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3>Logic Design</h3>
+                    <p style="color: var(--text-secondary); margin-top: 1rem;">أسئلة في البوابات المنطقية، الدوائر الرقمية، وتصميم النظم.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة الاختبار -->
+        <div id="quizContainer" style="display:none">
+            <div class="quiz-glass-panel">
+                <div class="quiz-header-modern">
+                    <div style="display:flex; gap:1rem; align-items:center">
+                        <span id="quizTypeBadge" style="font-weight:bold; color:var(--primary-light)"></span>
+                        <div class="timer-modern" id="quizTimer">
+                            <i class="fas fa-clock"></i> <span id="timerDisplay">10:00</span>
+                        </div>
+                    </div>
+                    <div style="font-weight:700; color:var(--text-secondary)">
+                        <span id="currentQ">1</span> / <span id="totalQ">20</span>
+                    </div>
+                    <div class="progress-container-modern">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="question-card-modern" id="questionCard">
+                    <!-- سيتم ملء السؤال هنا -->
+                </div>
+
+                <!-- أزرار التنقل -->
+                <div style="margin-top: 2rem; display: flex; justify-content: space-between; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="goToPrev()" style="opacity:0.5"><i class="fas fa-arrow-right"></i> السابق</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="goToNext()">التالي <i class="fas fa-arrow-left"></i></button>
+                    <button class="btn btn-success" id="finishBtn" onclick="showResult()" style="display:none; background: #10b981; border:none;">إنهاء الاختبار <i class="fas fa-check"></i></button>
+                </div>
+            </div>
+            
+            <!-- نقاط التنقل السريع -->
+            <div class="answered-indicator" id="questionDots" style="margin-top:1.5rem; justify-content:center;"></div>
+        </div>
+
+        <!-- شاشة النتيجة -->
+        <div id="resultCard" class="quiz-glass-panel" style="display:none;"></div>
+    </main>
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>, with support from Artificial Intelligence, Group 5, Information Technology Department, Level One.
+        </p>
+    </footer>
+    <script>
+        const programmingQuestions = [
+            // أسئلة C++ الأساسية
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'bool a = true;\nbool b = false;\ncout << (a && b);', opts:['0','1','true','false'], correct:0,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">a</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">&&</div><div class="binary-box"><div class="binary-label">b</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-0">0</div></div></div><table class="mini-table"><tr><th>A</th><th>B</th><th>A && B</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-0">0</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> <strong>تذكر:</strong> && (AND) تُرجع 1 فقط إذا كان <u>كلا الطرفين</u> = 1</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'bool a = true;\nbool b = false;\ncout << (a || b);', opts:['0','1','true','false'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">a</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">||</div><div class="binary-box"><div class="binary-label">b</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-1">1</div></div></div><table class="mini-table"><tr><th>A</th><th>B</th><th>A || B</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> <strong>تذكر:</strong> || (OR) تُرجع 1 إذا كان <u>أي طرف</u> = 1</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'bool a = true;\ncout << !a;', opts:['0','1','true','false'], correct:0,
+             explain:'<div class="binary-visual"><div class="operator-symbol">!</div><div class="binary-box"><div class="binary-label">a</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-0">0</div></div></div><table class="mini-table"><tr><th>A</th><th>!A</th></tr><tr><td class="val-0">0</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-0">0</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> <strong>تذكر:</strong> ! (NOT) تقلب القيمة: 1 ← 0 و 0 ← 1</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'bool a = false;\ncout << !a;', opts:['0','1','true','false'], correct:1,
+             explain:'<div class="binary-visual"><div class="operator-symbol">!</div><div class="binary-box"><div class="binary-label">a</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-1">1</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> !false = !0 = 1 (true)</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'int x = 5, y = 3;\ncout << (x > y && x < 10);', opts:['0','1','true','error'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">5 > 3</div><div class="binary-value val-1">1 ✓</div></div><div class="operator-symbol">&&</div><div class="binary-box"><div class="binary-label">5 < 10</div><div class="binary-value val-1">1 ✓</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-1">1</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> كلا الشرطين صحيح، لذا 1 && 1 = 1</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'int x = 5;\ncout << (x < 3 || x > 4);', opts:['0','1','true','error'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">5 < 3</div><div class="binary-value val-0">0 ✗</div></div><div class="operator-symbol">||</div><div class="binary-box"><div class="binary-label">5 > 4</div><div class="binary-value val-1">1 ✓</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-1">1</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> شرط واحد صحيح يكفي! 0 || 1 = 1</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'bool a = true, b = true;\ncout << (a && b);', opts:['0','1','true','false'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">a</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">&&</div><div class="binary-box"><div class="binary-label">b</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-1">1</div></div></div><div class="tip-box"><i class="fas fa-star"></i> الحالة الوحيدة التي تُرجع فيها && القيمة 1!</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'bool a = false, b = false;\ncout << (a || b);', opts:['0','1','true','false'], correct:0,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">a</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">||</div><div class="binary-box"><div class="binary-label">b</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-0">0</div></div></div><div class="tip-box"><i class="fas fa-star"></i> الحالة الوحيدة التي تُرجع فيها || القيمة 0!</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'int x = 0;\nif(x && true) cout << "A";\nelse cout << "B";', opts:['A','B','AB','error'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">x (0)</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">&&</div><div class="binary-box"><div class="binary-label">true</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">الشرط</div><div class="binary-value val-0">0 (false)</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> في C++، القيمة 0 تُعتبر false! لذا يُنفذ else</div>'},
+            
+            {q:'ما المعامل المنطقي AND في C++؟', code:'// المعامل المنطقي AND', opts:['&','&&','and','AND'], correct:1,
+             explain:'<div class="tip-box"><i class="fas fa-code"></i> <strong>&&</strong> هو معامل AND المنطقي<br><br><strong>&</strong> هو معامل AND على مستوى البتات (Bitwise)</div>'},
+            
+            {q:'ما المعامل المنطقي OR في C++؟', code:'// المعامل المنطقي OR', opts:['|','||','or','OR'], correct:1,
+             explain:'<div class="tip-box"><i class="fas fa-code"></i> <strong>||</strong> هو معامل OR المنطقي<br><br><strong>|</strong> هو معامل OR على مستوى البتات (Bitwise)</div>'},
+            
+            {q:'ما المعامل المنطقي NOT في C++؟', code:'// المعامل المنطقي NOT', opts:['~','!','not','NOT'], correct:1,
+             explain:'<div class="tip-box"><i class="fas fa-code"></i> <strong>!</strong> هو معامل NOT المنطقي<br><br><strong>~</strong> هو معامل NOT على مستوى البتات (Bitwise)</div>'},
+            
+            // أسئلة XOR
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'cout << (1 ^ 1);', opts:['0','1','2','error'], correct:0,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">A</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">^</div><div class="binary-box"><div class="binary-label">B</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">XOR</div><div class="binary-value val-0">0</div></div></div><table class="mini-table"><tr><th>A</th><th>B</th><th>A ^ B</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-1">1</td><td class="val-0">0</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> XOR (^) تُرجع 1 فقط إذا كان الطرفان <u>مختلفين</u>!</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'cout << (1 ^ 0);', opts:['0','1','false','error'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">A</div><div class="binary-value val-1">1</div></div><div class="operator-symbol">^</div><div class="binary-box"><div class="binary-label">B</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">XOR</div><div class="binary-value val-1">1</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> 1 و 0 مختلفان، لذا XOR = 1</div>'},
+            
+            {q:'ما نتيجة تنفيذ الكود التالي؟', code:'cout << (0 ^ 0);', opts:['0','1','false','error'], correct:0,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">A</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">^</div><div class="binary-box"><div class="binary-label">B</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">XOR</div><div class="binary-value val-0">0</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> 0 و 0 متساويان، لذا XOR = 0</div>'},
+            
+            // أسئلة Binary
+            {q:'ما نتيجة: 5 & 3 (Bitwise AND)؟', code:'cout << (5 & 3);\n// 5 = 101\n// 3 = 011', opts:['1','3','5','7'], correct:0,
+             explain:'<div class="tip-box" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);margin-bottom:1rem"><i class="fas fa-exchange-alt" style="color:#818cf8"></i> <strong>الخطوة 1: تحويل الأرقام إلى النظام الثنائي (Binary)</strong><br><br>• <strong>5</strong> ÷ 2 = 2 باقي <span class="val-1">1</span><br>• <strong>2</strong> ÷ 2 = 1 باقي <span class="val-0">0</span><br>• <strong>1</strong> ÷ 2 = 0 باقي <span class="val-1">1</span><br><br>نقرأ من الأسفل للأعلى: <strong>5 = 101</strong><br><br>• <strong>3</strong> ÷ 2 = 1 باقي <span class="val-1">1</span><br>• <strong>1</strong> ÷ 2 = 0 باقي <span class="val-1">1</span><br><br>نضيف صفر للمساواة: <strong>3 = 011</strong></div><div class="tip-box" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);margin-bottom:1rem"><i class="fas fa-cogs" style="color:#34d399"></i> <strong>الخطوة 2: تطبيق عملية AND (&) على كل بت</strong><br><br><div style="direction:ltr;text-align:center;font-family:monospace;font-size:1.3rem;background:var(--dark-bg);padding:1rem;border-radius:10px;margin:0.5rem 0">    <span style="color:#888">5 = </span><span class="val-1">1</span> <span class="val-0">0</span> <span class="val-1">1</span><br>    <span style="color:#888">3 = </span><span class="val-0">0</span> <span class="val-1">1</span> <span class="val-1">1</span><br>    <span style="color:#888">────────────</span><br>    <span style="color:#888">& = </span><span class="val-0">0</span> <span class="val-0">0</span> <span class="val-1">1</span></div></div><div style="display:flex;gap:1rem;flex-wrap:wrap"><div class="tip-box" style="flex:1;min-width:200px"><i class="fas fa-calculator"></i> <strong>الخطوة 3: تحويل للعشري</strong><br><br><strong>001</strong> = (1×2⁰) = 1×1 = <strong style="font-size:1.3rem;color:#34d399">1</strong><br><br><i class="fas fa-star" style="color:#fbbf24"></i> <strong>القاعدة:</strong> AND تنتج 1 فقط إذا كان كلا البتين = 1</div><div class="tip-box" style="flex:1;min-width:200px;background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4)"><i class="fas fa-table" style="color:#a78bfa"></i> <strong>جدول قيم البتات:</strong><br><table style="width:100%;margin-top:0.5rem;text-align:center;font-family:monospace"><tr style="color:#888"><td>4</td><td>2</td><td>1</td></tr><tr style="color:#888;font-size:0.8rem"><td>2²</td><td>2¹</td><td>2⁰</td></tr><tr style="font-size:1.3rem"><td class="val-0">0</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr style="color:#888"><td>×4</td><td>×2</td><td>×1</td></tr><tr style="font-size:1.1rem;color:#34d399"><td>0</td><td>+0</td><td>+1</td></tr></table><div style="text-align:center;margin-top:0.5rem;font-size:1.3rem"><strong>=</strong> <span style="color:#34d399;font-size:1.5rem">1</span></div></div></div>'},
+            
+            {q:'ما نتيجة: 5 | 3 (Bitwise OR)؟', code:'cout << (5 | 3);\n// 5 = 101\n// 3 = 011', opts:['1','3','5','7'], correct:3,
+             explain:'<div class="tip-box" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);margin-bottom:1rem"><i class="fas fa-exchange-alt" style="color:#818cf8"></i> <strong>الخطوة 1: التحويل للنظام الثنائي</strong><br><br>• <strong>5</strong> = <span class="val-1">1</span><span class="val-0">0</span><span class="val-1">1</span> (من القسمة المتكررة على 2)<br>• <strong>3</strong> = <span class="val-0">0</span><span class="val-1">1</span><span class="val-1">1</span></div><div class="tip-box" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);margin-bottom:1rem"><i class="fas fa-cogs" style="color:#34d399"></i> <strong>الخطوة 2: تطبيق عملية OR (|) على كل بت</strong><br><br><div style="direction:ltr;text-align:center;font-family:monospace;font-size:1.3rem;background:var(--dark-bg);padding:1rem;border-radius:10px;margin:0.5rem 0">    <span style="color:#888">5 = </span><span class="val-1">1</span> <span class="val-0">0</span> <span class="val-1">1</span><br>    <span style="color:#888">3 = </span><span class="val-0">0</span> <span class="val-1">1</span> <span class="val-1">1</span><br>    <span style="color:#888">────────────</span><br>    <span style="color:#888">| = </span><span class="val-1">1</span> <span class="val-1">1</span> <span class="val-1">1</span></div></div><div style="display:flex;gap:1rem;flex-wrap:wrap"><div class="tip-box" style="flex:1;min-width:200px"><i class="fas fa-calculator"></i> <strong>الخطوة 3: تحويل للعشري</strong><br><br><strong>111</strong> = 4 + 2 + 1 = <strong style="font-size:1.3rem;color:#34d399">7</strong><br><br><i class="fas fa-star" style="color:#fbbf24"></i> <strong>القاعدة:</strong> OR تنتج 1 إذا كان أي بت = 1</div><div class="tip-box" style="flex:1;min-width:200px;background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4)"><i class="fas fa-table" style="color:#a78bfa"></i> <strong>جدول قيم البتات:</strong><br><table style="width:100%;margin-top:0.5rem;text-align:center;font-family:monospace"><tr style="color:#888"><td>4</td><td>2</td><td>1</td></tr><tr style="color:#888;font-size:0.8rem"><td>2²</td><td>2¹</td><td>2⁰</td></tr><tr style="font-size:1.3rem"><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr style="color:#888"><td>×4</td><td>×2</td><td>×1</td></tr><tr style="font-size:1.1rem;color:#34d399"><td>4</td><td>+2</td><td>+1</td></tr></table><div style="text-align:center;margin-top:0.5rem;font-size:1.3rem"><strong>=</strong> <span style="color:#34d399;font-size:1.5rem">7</span></div></div></div>'},
+            
+            {q:'ما نتيجة: 5 ^ 3 (Bitwise XOR)؟', code:'cout << (5 ^ 3);\n// 5 = 101\n// 3 = 011', opts:['2','4','6','8'], correct:2,
+             explain:'<div class="tip-box" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);margin-bottom:1rem"><i class="fas fa-exchange-alt" style="color:#818cf8"></i> <strong>الخطوة 1: التحويل للنظام الثنائي</strong><br><br>• <strong>5</strong> = <span class="val-1">1</span><span class="val-0">0</span><span class="val-1">1</span><br>• <strong>3</strong> = <span class="val-0">0</span><span class="val-1">1</span><span class="val-1">1</span></div><div class="tip-box" style="background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);margin-bottom:1rem"><i class="fas fa-cogs" style="color:#fbbf24"></i> <strong>الخطوة 2: تطبيق عملية XOR (^) على كل بت</strong><br><br><div style="direction:ltr;text-align:center;font-family:monospace;font-size:1.3rem;background:var(--dark-bg);padding:1rem;border-radius:10px;margin:0.5rem 0">    <span style="color:#888">5 = </span><span class="val-1">1</span> <span class="val-0">0</span> <span class="val-1">1</span><br>    <span style="color:#888">3 = </span><span class="val-0">0</span> <span class="val-1">1</span> <span class="val-1">1</span><br>    <span style="color:#888">────────────</span><br>    <span style="color:#888">^ = </span><span class="val-1">1</span> <span class="val-1">1</span> <span class="val-0">0</span></div></div><div style="display:flex;gap:1rem;flex-wrap:wrap"><div class="tip-box" style="flex:1;min-width:200px"><i class="fas fa-calculator"></i> <strong>الخطوة 3: تحويل للعشري</strong><br><br><strong>110</strong> = 4 + 2 + 0 = <strong style="font-size:1.3rem;color:#34d399">6</strong><br><br><i class="fas fa-star" style="color:#fbbf24"></i> <strong>القاعدة:</strong> XOR تنتج 1 فقط إذا كان البتان مختلفين</div><div class="tip-box" style="flex:1;min-width:200px;background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4)"><i class="fas fa-table" style="color:#a78bfa"></i> <strong>جدول قيم البتات:</strong><br><table style="width:100%;margin-top:0.5rem;text-align:center;font-family:monospace"><tr style="color:#888"><td>4</td><td>2</td><td>1</td></tr><tr style="color:#888;font-size:0.8rem"><td>2²</td><td>2¹</td><td>2⁰</td></tr><tr style="font-size:1.3rem"><td class="val-1">1</td><td class="val-1">1</td><td class="val-0">0</td></tr><tr style="color:#888"><td>×4</td><td>×2</td><td>×1</td></tr><tr style="font-size:1.1rem;color:#34d399"><td>4</td><td>+2</td><td>+0</td></tr></table><div style="text-align:center;margin-top:0.5rem;font-size:1.3rem"><strong>=</strong> <span style="color:#34d399;font-size:1.5rem">6</span></div></div></div>'},
+            
+            {q:'ما نتيجة: !(5 > 3 && 2 > 4)؟', code:'cout << !(5 > 3 && 2 > 4);', opts:['0','1','true','error'], correct:1,
+             explain:'<div class="binary-visual"><div class="binary-box"><div class="binary-label">5 > 3</div><div class="binary-value val-1">1 ✓</div></div><div class="operator-symbol">&&</div><div class="binary-box"><div class="binary-label">2 > 4</div><div class="binary-value val-0">0 ✗</div></div><div class="operator-symbol">=</div><div class="binary-box"><div class="binary-label">AND</div><div class="binary-value val-0">0</div></div></div><div class="binary-visual"><div class="operator-symbol">!</div><div class="binary-box"><div class="binary-label">0</div><div class="binary-value val-0">0</div></div><div class="operator-symbol">=</div><div class="binary-box result"><div class="binary-label">النتيجة</div><div class="binary-value val-1">1</div></div></div><div class="tip-box"><i class="fas fa-lightbulb"></i> الخطوات: 1 && 0 = 0، ثم !0 = 1</div>'},
+            
+            {q:'ما نتيجة: (10 & 7)؟', code:'cout << (10 & 7);\n// 10 = 1010\n// 7  = 0111', opts:['2','3','5','7'], correct:0,
+             explain:'<div class="tip-box" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);margin-bottom:1rem"><i class="fas fa-exchange-alt" style="color:#818cf8"></i> <strong>الخطوة 1: تحويل الأرقام للنظام الثنائي</strong><br><br><strong>تحويل 10:</strong><br>• 10 ÷ 2 = 5 باقي <span class="val-0">0</span><br>• 5 ÷ 2 = 2 باقي <span class="val-1">1</span><br>• 2 ÷ 2 = 1 باقي <span class="val-0">0</span><br>• 1 ÷ 2 = 0 باقي <span class="val-1">1</span><br>نقرأ من الأسفل: <strong>10 = 1010</strong><br><br><strong>تحويل 7:</strong><br>• 7 ÷ 2 = 3 باقي <span class="val-1">1</span><br>• 3 ÷ 2 = 1 باقي <span class="val-1">1</span><br>• 1 ÷ 2 = 0 باقي <span class="val-1">1</span><br>نضيف صفر: <strong>7 = 0111</strong></div><div class="tip-box" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);margin-bottom:1rem"><i class="fas fa-cogs" style="color:#34d399"></i> <strong>الخطوة 2: تطبيق AND (&) على كل بت</strong><br><br><div style="direction:ltr;text-align:center;font-family:monospace;font-size:1.3rem;background:var(--dark-bg);padding:1rem;border-radius:10px;margin:0.5rem 0">    <span style="color:#888">10 = </span><span class="val-1">1</span> <span class="val-0">0</span> <span class="val-1">1</span> <span class="val-0">0</span><br>    <span style="color:#888"> 7 = </span><span class="val-0">0</span> <span class="val-1">1</span> <span class="val-1">1</span> <span class="val-1">1</span><br>    <span style="color:#888">─────────────</span><br>    <span style="color:#888"> & = </span><span class="val-0">0</span> <span class="val-0">0</span> <span class="val-1">1</span> <span class="val-0">0</span></div></div><div style="display:flex;gap:1rem;flex-wrap:wrap"><div class="tip-box" style="flex:1;min-width:200px"><i class="fas fa-calculator"></i> <strong>الخطوة 3: تحويل النتيجة للعشري</strong><br><br><strong>0010</strong> = (0×2³) + (0×2²) + (1×2¹) + (0×2⁰)<br>= 0 + 0 + 2 + 0 = <strong style="font-size:1.5rem;color:#34d399">2</strong></div><div class="tip-box" style="flex:1;min-width:200px;background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4)"><i class="fas fa-table" style="color:#a78bfa"></i> <strong>جدول قيم البتات:</strong><br><table style="width:100%;margin-top:0.5rem;text-align:center;font-family:monospace"><tr style="color:#888"><td>8</td><td>4</td><td>2</td><td>1</td></tr><tr style="color:#888;font-size:0.8rem"><td>2³</td><td>2²</td><td>2¹</td><td>2⁰</td></tr><tr style="font-size:1.3rem"><td class="val-0">0</td><td class="val-0">0</td><td class="val-1">1</td><td class="val-0">0</td></tr><tr style="color:#888"><td>×8</td><td>×4</td><td>×2</td><td>×1</td></tr><tr style="font-size:1.1rem;color:#34d399"><td>0</td><td>+0</td><td>+2</td><td>+0</td></tr></table><div style="text-align:center;margin-top:0.5rem;font-size:1.3rem"><strong>=</strong> <span style="color:#34d399;font-size:1.5rem">2</span></div></div></div>'},
+            
+            {q:'ما نتيجة: (10 | 7)؟', code:'cout << (10 | 7);\n// 10 = 1010\n// 7  = 0111', opts:['7','10','15','17'], correct:2,
+             explain:'<div class="tip-box" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);margin-bottom:1rem"><i class="fas fa-exchange-alt" style="color:#818cf8"></i> <strong>الخطوة 1: الأرقام بالنظام الثنائي</strong><br><br>• <strong>10</strong> = <span class="val-1">1</span><span class="val-0">0</span><span class="val-1">1</span><span class="val-0">0</span><br>• <strong>7</strong> = <span class="val-0">0</span><span class="val-1">1</span><span class="val-1">1</span><span class="val-1">1</span></div><div class="tip-box" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);margin-bottom:1rem"><i class="fas fa-cogs" style="color:#34d399"></i> <strong>الخطوة 2: تطبيق OR (|) على كل بت</strong><br><br><div style="direction:ltr;text-align:center;font-family:monospace;font-size:1.3rem;background:var(--dark-bg);padding:1rem;border-radius:10px;margin:0.5rem 0">    <span style="color:#888">10 = </span><span class="val-1">1</span> <span class="val-0">0</span> <span class="val-1">1</span> <span class="val-0">0</span><br>    <span style="color:#888"> 7 = </span><span class="val-0">0</span> <span class="val-1">1</span> <span class="val-1">1</span> <span class="val-1">1</span><br>    <span style="color:#888">─────────────</span><br>    <span style="color:#888"> | = </span><span class="val-1">1</span> <span class="val-1">1</span> <span class="val-1">1</span> <span class="val-1">1</span></div></div><div style="display:flex;gap:1rem;flex-wrap:wrap"><div class="tip-box" style="flex:1;min-width:200px"><i class="fas fa-calculator"></i> <strong>الخطوة 3: تحويل النتيجة للعشري</strong><br><br><strong>1111</strong> = (1×2³) + (1×2²) + (1×2¹) + (1×2⁰)<br>= 8 + 4 + 2 + 1 = <strong style="font-size:1.5rem;color:#34d399">15</strong></div><div class="tip-box" style="flex:1;min-width:200px;background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4)"><i class="fas fa-table" style="color:#a78bfa"></i> <strong>جدول قيم البتات:</strong><br><table style="width:100%;margin-top:0.5rem;text-align:center;font-family:monospace"><tr style="color:#888"><td>8</td><td>4</td><td>2</td><td>1</td></tr><tr style="color:#888;font-size:0.8rem"><td>2³</td><td>2²</td><td>2¹</td><td>2⁰</td></tr><tr style="font-size:1.3rem"><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr style="color:#888"><td>×8</td><td>×4</td><td>×2</td><td>×1</td></tr><tr style="font-size:1.1rem;color:#34d399"><td>8</td><td>+4</td><td>+2</td><td>+1</td></tr></table><div style="text-align:center;margin-top:0.5rem;font-size:1.3rem"><strong>=</strong> <span style="color:#34d399;font-size:1.5rem">15</span></div></div></div>'}
+        ];
+
+        const engineeringQuestions = [
+            {q:'ما هي مخرجات بوابة AND عندما A=1 و B=1؟', opts:['0','1','غير محدد','لا يوجد'], correct:1, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>AND</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-0">0</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr></table><div class="tip-box"><i class="fas fa-star"></i> AND تُخرج 1 فقط عندما كل المدخلات = 1</div>'},
+            {q:'ما هي مخرجات بوابة AND عندما A=0 و B=1؟', opts:['0','1','غير محدد','لا يوجد'], correct:0, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>AND</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr class="highlight-row"><td class="val-0">0</td><td class="val-1">1</td><td class="val-0">0</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> أي مدخل = 0 يجعل الناتج = 0</div>'},
+            {q:'ما هي مخرجات بوابة OR عندما A=0 و B=0؟', opts:['0','1','غير محدد','لا يوجد'], correct:0, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>OR</th></tr><tr class="highlight-row"><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr></table><div class="tip-box"><i class="fas fa-star"></i> الحالة الوحيدة التي تُخرج فيها OR القيمة 0</div>'},
+            {q:'ما هي مخرجات بوابة OR عندما A=1 و B=0؟', opts:['0','1','غير محدد','لا يوجد'], correct:1, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>OR</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> أي مدخل = 1 يجعل الناتج = 1</div>'},
+            {q:'ما هي مخرجات بوابة NOT عندما A=1؟', opts:['0','1','غير محدد','لا يوجد'], correct:0, explain:'<table class="mini-table"><tr><th>A</th><th>NOT A</th></tr><tr><td class="val-0">0</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-0">0</td></tr></table><div class="tip-box"><i class="fas fa-sync-alt"></i> NOT تقلب القيمة: 1→0 و 0→1</div>'},
+            {q:'ما هي مخرجات بوابة NOT عندما A=0؟', opts:['0','1','غير محدد','لا يوجد'], correct:1, explain:'<table class="mini-table"><tr><th>A</th><th>NOT A</th></tr><tr class="highlight-row"><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td></tr></table>'},
+            {q:'ما هي مخرجات بوابة XOR عندما A=1 و B=1؟', opts:['0','1','غير محدد','لا يوجد'], correct:0, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>XOR</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-1">1</td><td class="val-0">0</td></tr></table><div class="tip-box"><i class="fas fa-not-equal"></i> XOR = 1 فقط إذا كان المدخلان مختلفين</div>'},
+            {q:'ما هي مخرجات بوابة XOR عندما A=1 و B=0؟', opts:['0','1','غير محدد','لا يوجد'], correct:1, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>XOR</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-0">0</td></tr></table>'},
+            {q:'ما هي مخرجات بوابة NAND عندما A=1 و B=1؟', opts:['0','1','غير محدد','لا يوجد'], correct:0, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>NAND</th></tr><tr><td class="val-0">0</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-1">1</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr class="highlight-row"><td class="val-1">1</td><td class="val-1">1</td><td class="val-0">0</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> NAND = NOT(AND) - عكس AND تماماً!</div>'},
+            {q:'ما هي مخرجات بوابة NOR عندما A=0 و B=0؟', opts:['0','1','غير محدد','لا يوجد'], correct:1, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>NOR</th></tr><tr class="highlight-row"><td class="val-0">0</td><td class="val-0">0</td><td class="val-1">1</td></tr><tr><td class="val-0">0</td><td class="val-1">1</td><td class="val-0">0</td></tr><tr><td class="val-1">1</td><td class="val-0">0</td><td class="val-0">0</td></tr><tr><td class="val-1">1</td><td class="val-1">1</td><td class="val-0">0</td></tr></table><div class="tip-box"><i class="fas fa-lightbulb"></i> NOR = NOT(OR) - عكس OR تماماً!</div>'},
+            {q:'كم صف في جدول الحقيقة لبوابة ذات 3 مدخلات؟', opts:['4','6','8','16'], correct:2, explain:'<div class="tip-box"><i class="fas fa-calculator"></i> <strong>القاعدة:</strong> عدد الصفوف = 2<sup>n</sup><br><br>n = 3 مدخلات<br>2³ = 2 × 2 × 2 = <strong>8 صفوف</strong></div>'},
+            {q:'كم صف في جدول الحقيقة لبوابة ذات مدخلين؟', opts:['2','4','6','8'], correct:1, explain:'<div class="tip-box"><i class="fas fa-calculator"></i> 2² = 2 × 2 = <strong>4 صفوف</strong><br><br>الحالات: 00, 01, 10, 11</div>'},
+            {q:'ما هي البوابة العالمية؟', opts:['AND','OR','NAND','XOR'], correct:2, explain:'<div class="tip-box"><i class="fas fa-crown"></i> <strong>NAND و NOR</strong> بوابات عالمية!<br><br>يمكن بناء أي بوابة أخرى باستخدام NAND فقط أو NOR فقط.</div>'},
+            {q:'ما هي IC رقم 7408؟', opts:['AND','OR','NOT','NAND'], correct:0, explain:'<div class="tip-box"><i class="fas fa-microchip"></i> <strong>7408</strong> = 4 بوابات AND<br><strong>7432</strong> = 4 بوابات OR<br><strong>7404</strong> = 6 بوابات NOT<br><strong>7400</strong> = 4 بوابات NAND</div>'},
+            {q:'ما وظيفة الجامع النصفي (Half Adder)؟', opts:['جمع 3 بت','جمع 2 بت','طرح 2 بت','ضرب 2 بت'], correct:1, explain:'<div class="tip-box"><i class="fas fa-plus"></i> <strong>Half Adder</strong> يجمع 2 بت:<br><br>• <strong>Sum (المجموع)</strong> = A XOR B<br>• <strong>Carry (الحمل)</strong> = A AND B</div>'},
+            {q:'ما هي بوابة المجموع في Half Adder؟', opts:['AND','OR','XOR','NAND'], correct:2, explain:'<table class="mini-table"><tr><th>A</th><th>B</th><th>Sum</th><th>Carry</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td class="val-1">1</td><td>0</td></tr><tr><td>1</td><td>0</td><td class="val-1">1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td class="val-1">1</td></tr></table><div class="tip-box">Sum = XOR (مختلف = 1)</div>'},
+            {q:'ما هي بوابة الحمل في Half Adder؟', opts:['AND','OR','XOR','NAND'], correct:0, explain:'<div class="tip-box"><i class="fas fa-arrow-up"></i> <strong>Carry = AND</strong><br><br>الحمل يحدث فقط عند 1+1 = 10 (ثنائي)<br>أي عندما كلا المدخلين = 1</div>'},
+            {q:'ما هو مستوى الجهد HIGH في TTL؟', opts:['0V','2.4V-5V','1V','10V'], correct:1, explain:'<div class="tip-box"><i class="fas fa-bolt"></i> <strong>TTL (Transistor-Transistor Logic):</strong><br><br>• HIGH (1): 2.4V - 5V<br>• LOW (0): 0V - 0.8V</div>'},
+            {q:'أي منطق أقل استهلاكاً للطاقة؟', opts:['TTL','CMOS','ECL','RTL'], correct:1, explain:'<div class="tip-box"><i class="fas fa-leaf"></i> <strong>CMOS</strong> الأقل استهلاكاً!<br><br>تستهلك طاقة فقط أثناء التبديل بين 0 و 1</div>'}
+        ];
+
+        let quizType='', questions=[], current=0, score=0, answers=[], results=[];
+        function shuffle(arr) { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+        function startQuiz(type) {
+            quizType = type;
+            questions = shuffle([...(type==='programming'?programmingQuestions:engineeringQuestions)]).slice(0,20);
+            answers = new Array(20).fill(null); results = new Array(20).fill(null);
+            current=0; score=0;
+            document.getElementById('quizSelection').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('quizTypeBadge').innerHTML = type==='programming' 
+                ? '<span class="lang-tag lang-cpp"><i class="fas fa-code"></i> C++</span>' 
+                : '<span style="background:linear-gradient(135deg,#10b981,#06b6d4);color:white;padding:0.4rem 0.8rem;border-radius:8px"><i class="fas fa-microchip"></i> الدوائر</span>';
+            renderQuestion();
+            startTimer();
+        }
+
+        // =====================================
+        // مؤقت الاختبار
+        // =====================================
+        let timerSeconds = 600; // 10 دقائق
+        let timerInterval = null;
+
+        function startTimer() {
+            timerSeconds = questions.length * 30; // 30 ثانية لكل سؤال
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    stopTimer();
+                    showResult(); // إنهاء تلقائي عند انتهاء الوقت
+                }
+                
+                // تحذير عند اقتراب انتهاء الوقت
+                if (timerSeconds === 60) {
+                    const timerEl = document.getElementById('quizTimer');
+                    timerEl.style.animation = 'pulse 0.5s infinite';
+                    timerEl.style.background = 'linear-gradient(135deg, rgba(239,68,68,0.3), rgba(245,158,11,0.3))';
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timerDisplay').textContent = display;
+            
+            // تغيير اللون حسب الوقت المتبقي
+            const timerEl = document.getElementById('timerDisplay');
+            if (timerSeconds <= 60) {
+                timerEl.style.color = 'var(--danger-color)';
+            } else if (timerSeconds <= 120) {
+                timerEl.style.color = 'var(--accent-color)';
+            } else {
+                timerEl.style.color = 'var(--text-primary)';
+            }
+        }
+
+        function renderDots() {
+            let html = '';
+            for(let i=0;i<questions.length;i++) {
+                let cls = 'q-dot'+(i===current?' current':'')+(results[i]==='correct'?' correct':'')+(results[i]==='wrong'?' wrong':'');
+                html += '<div class="'+cls+'" onclick="goTo('+i+')">'+(i+1)+'</div>';
+            }
+            document.getElementById('questionDots').innerHTML = html;
+        }
+
+        function renderQuestion() {
+            const q = questions[current];
+            document.getElementById('currentQ').textContent = current+1;
+            document.getElementById('progressFill').style.width = ((current+1)/questions.length*100)+'%';
+            
+            const markers = ['A','B','C','D'];
+            
+            let html = '<div class="q-text-modern">'+q.q+'</div>';
+            if(q.code) html += '<div class="code-block-modern"><pre>'+q.code.replace(/</g, '&lt;')+'</pre></div>';
+            
+            html += '<div class="options-grid-modern">';
+            
+            q.opts.forEach((opt,i) => {
+                let cls = 'option-btn-modern';
+                if(answers[current]!==null) {
+                    if(i===q.correct) cls += ' correct';
+                    else if(i===answers[current] && answers[current]!==q.correct) cls += ' wrong';
+                }
+                html += `<button class="${cls}" data-index="${i}" onclick="handleAnswer(${i})" ${answers[current]!==null?'disabled':''}>
+                            <div class="option-marker">${markers[i]}</div>
+                            ${opt}
+                            ${answers[current]!==null && i===q.correct ? '<i class="fas fa-check" style="margin-right:auto"></i>' : ''}
+                            ${answers[current]!==null && i===answers[current] && i!==q.correct ? '<i class="fas fa-times" style="margin-right:auto"></i>' : ''}
+                        </button>`;
+            });
+            html += '</div>';
+            
+            if(answers[current]!==null) {
+                const isCorrect = answers[current]===q.correct;
+                html += '<div class="explanation-box '+(isCorrect?'correct-exp':'wrong-exp')+'" style="margin-top:2rem">';
+                html += '<h4 class="'+(isCorrect?'correct-title':'wrong-title')+'">';
+                html += isCorrect?'<i class="fas fa-check-circle"></i> إجابة صحيحة!':'<i class="fas fa-times-circle"></i> إجابة خاطئة';
+                html += '</h4>'+q.explain+'</div>';
+            }
+            
+            document.getElementById('questionCard').innerHTML = html;
+            
+            updateNavButtons(); renderDots();
+        }
+
+        // جعل الدالة عالمية لضمان الوصول إليها من HTML
+        window.handleAnswer = function(selected) {
+            console.log('Button clicked:', selected, 'Current Question:', current);
+            
+            // إذا تم الإجابة على هذا السؤال مسبقاً، لا تفعل شيئاً
+            if(answers[current] !== null) {
+                console.log('Already answered:', answers[current]);
+                return;
+            }
+            
+            answers[current] = selected;
+            results[current] = (selected === questions[current].correct) ? 'correct' : 'wrong';
+            
+            if(selected === questions[current].correct) { 
+                score++;
+                // تحديث عنصر النقاط إذا كان موجوداً
+                const scoreEl = document.getElementById('score');
+                if(scoreEl) scoreEl.textContent = score; 
+            }
+            
+            // إعادة رسم السؤال لإظهار النتيجة (أخضر/أحمر)
+            renderQuestion();
+        };
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = (current===0);
+            const allAnswered = answers.every(a=>a!==null);
+            document.getElementById('nextBtn').style.display = allAnswered?'none':'inline-flex';
+            document.getElementById('finishBtn').style.display = allAnswered?'inline-flex':'none';
+        }
+
+        function goToPrev() { if(current>0){current--;renderQuestion();} }
+        function goToNext() { if(current<questions.length-1){current++;renderQuestion();} }
+        function goTo(i) { current=i; renderQuestion(); }
+
+        function showResult() {
+            stopTimer();
+            const elapsedTime = (questions.length * 30) - timerSeconds;
+            const elapsedMin = Math.floor(elapsedTime / 60);
+            const elapsedSec = elapsedTime % 60;
+            
+            document.querySelector('.quiz-header-modern').style.display='none';
+            document.getElementById('questionCard').style.display='none';
+            document.getElementById('questionDots').style.display='none';
+            document.querySelector('#quizContainer > .quiz-glass-panel').style.display='none';
+            
+            const percent = Math.round(score/questions.length*100);
+            let grade = percent>=90?'أسطوري! 🏆':percent>=80?'عبقري! 🌟':percent>=70?'ممتاز! 👍':percent>=60?'جيد ✓':'حاول مرة أخرى 📚';
+            
+            let html = '<div class="result-screen-modern">';
+            
+            // Confetti for success
+            if(percent >= 60) {
+                for(let i=0; i<50; i++) {
+                    const left = Math.random() * 100;
+                    const delay = Math.random() * 2;
+                    const bg = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1'][Math.floor(Math.random()*4)];
+                    html += `<div class="confetti" style="left:${left}%; animation-delay:${delay}s; background:${bg}"></div>`;
+                }
+            }
+            
+            html += `<div class="score-circle" style="--percent: ${percent}%">
+                        <div class="score-text">${percent}%</div>
+                     </div>`;
+                     
+            html += `<div class="grade-badge">${grade}</div>`;
+            
+            html += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; max-width:400px; margin:0 auto 2rem;">
+                        <div style="background:rgba(255,255,255,0.05); padding:1rem; border-radius:12px;">
+                            <div style="color:var(--text-muted); font-size:0.9rem">النتيجة</div>
+                            <div style="font-size:1.5rem; font-weight:bold; color:var(--primary-light)">${score} / ${questions.length}</div>
+                        </div>
+                        <div style="background:rgba(255,255,255,0.05); padding:1rem; border-radius:12px;">
+                            <div style="color:var(--text-muted); font-size:0.9rem">الوقت</div>
+                            <div style="font-size:1.5rem; font-weight:bold; color:var(--secondary-color)">${elapsedMin}:${elapsedSec.toString().padStart(2,'0')}</div>
+                        </div>
+                     </div>`;
+            
+            html += '<div style="display:flex; gap:1rem; justify-content:center;">';
+            html += '<button class="btn btn-primary" onclick="location.reload()"><i class="fas fa-redo"></i> اختبار جديد</button>';
+            html += '<a href="index.html" class="btn btn-secondary"><i class="fas fa-home"></i> الرئيسية</a>';
+            html += '</div></div>';
+            
+            const resultCard = document.getElementById('resultCard');
+            resultCard.innerHTML = html;
+            resultCard.style.display = 'block';
+            
+            // تسريع للإنجازات
+            if (window.AchievementManager) {
+                AchievementManager.trackQuizComplete(percent);
+            }
+        }
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+

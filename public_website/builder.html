@@ -1,0 +1,1784 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="منشئ الدوائر المنطقية المتقدم - صمم دوائرك بسحب وإفلات مع كابلات ولمبات">
+    <title>منشئ الدوائر المتقدم - البوابات المنطقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="builder.html" class="active"><i class="fas fa-drafting-compass"></i> المنشئ</a></li>
+                <li><a href="karnaugh.html"><i class="fas fa-th"></i> K-Map</a></li>
+                <li><a href="flipflops.html"><i class="fas fa-memory"></i> Flip-Flops</a></li>
+                <li><a href="quiz.html"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                <li><a href="glossary.html"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="about.html"><i class="fas fa-users"></i> الفريق</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <style>
+        /* ===== تنسيقات منشئ الدوائر ===== */
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 260px;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            min-height: calc(100vh - 200px);
+        }
+        
+        /* الشريط الجانبي */
+        .sidebar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1rem;
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 1.25rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .sidebar-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary-light);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .components-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        
+        .comp-btn {
+            background: var(--dark-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .comp-btn i {
+            font-size: 1.2rem;
+        }
+        
+        .comp-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-light);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .comp-btn.input { color: #10b981; }
+        .comp-btn.input:hover { background: rgba(16, 185, 129, 0.15); }
+        .comp-btn.led { color: #fbbf24; }
+        .comp-btn.led:hover { background: rgba(251, 191, 36, 0.15); }
+        .comp-btn.and { color: #6366f1; }
+        .comp-btn.and:hover { background: rgba(99, 102, 241, 0.15); }
+        .comp-btn.or { color: #10b981; }
+        .comp-btn.or:hover { background: rgba(16, 185, 129, 0.15); }
+        .comp-btn.not { color: #ef4444; }
+        .comp-btn.not:hover { background: rgba(239, 68, 68, 0.15); }
+        .comp-btn.buffer { color: #8b5cf6; }
+        .comp-btn.buffer:hover { background: rgba(139, 92, 246, 0.15); }
+        .comp-btn.xor { color: #ec4899; }
+        .comp-btn.xor:hover { background: rgba(236, 72, 153, 0.15); }
+        .comp-btn.xnor { color: #06b6d4; }
+        .comp-btn.xnor:hover { background: rgba(6, 182, 212, 0.15); }
+        .comp-btn.nand { color: #f59e0b; }
+        .comp-btn.nand:hover { background: rgba(245, 158, 11, 0.15); }
+        .comp-btn.nor { color: #a78bfa; }
+        .comp-btn.nor:hover { background: rgba(167, 139, 250, 0.15); }
+        
+        .template-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        
+        .template-btn {
+            font-size: 0.75rem !important;
+            padding: 0.5rem !important;
+        }
+        
+        kbd {
+            background: var(--dark-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            padding: 0.1rem 0.4rem;
+            font-size: 0.7rem;
+            font-family: monospace;
+        }
+        
+        /* منطقة العمل */
+        .workspace {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .workspace-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .toolbar-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .toolbar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: var(--dark-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .toolbar-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .toolbar-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .zoom-level {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        .canvas-wrapper {
+            flex: 1;
+            overflow: auto;
+            position: relative;
+            direction: ltr; /* مهم لإصلاح الموقع في RTL */
+        }
+        
+        .canvas {
+            width: 2000px;
+            height: 1500px;
+            position: relative;
+            background: var(--dark-bg);
+            transform-origin: top left;
+            direction: ltr; /* الإحداثيات من اليسار لليمين */
+        }
+        
+        .canvas-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+        
+        .wires-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .wire {
+            fill: none;
+            stroke: var(--text-muted);
+            stroke-width: 2;
+            transition: stroke 0.3s;
+        }
+        
+        .wire.active {
+            stroke: var(--secondary-color);
+            filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.5));
+        }
+        
+        .wire.drawing {
+            stroke: var(--primary-light);
+            stroke-dasharray: 5;
+            animation: dash 0.5s linear infinite;
+        }
+        
+        @keyframes dash {
+            to { stroke-dashoffset: -10; }
+        }
+        
+        .drop-zone {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        
+        .drop-zone i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        .drop-zone.hidden {
+            display: none;
+        }
+        
+        /* العقد/المكونات */
+        .node {
+            position: absolute;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            min-width: 80px;
+            cursor: move;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+        
+        .node:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .node.selected {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+        
+        .node-icon {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 0.25rem;
+        }
+        
+        .node-label {
+            font-size: 0.75rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        
+        .node-value {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-top: 0.25rem;
+        }
+        
+        .node.type-input .node-icon { color: #10b981; }
+        .node.type-led .node-icon { color: #fbbf24; }
+        .node.type-and .node-icon { color: #6366f1; }
+        .node.type-or .node-icon { color: #10b981; }
+        .node.type-not .node-icon { color: #ef4444; }
+        .node.type-xor .node-icon { color: #ec4899; }
+        .node.type-nand .node-icon { color: #f59e0b; }
+        .node.type-nor .node-icon { color: #a78bfa; }
+        
+        .node.type-input.val-1 {
+            border-color: #10b981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .node.type-led.lit {
+            border-color: #fbbf24;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+        }
+        
+        .node.type-led.lit .node-icon {
+            text-shadow: 0 0 15px #fbbf24;
+        }
+        
+        .node-actions {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.25rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .node:hover .node-actions {
+            opacity: 1;
+        }
+        
+        .node-action-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            font-size: 0.65rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .node-action-btn.duplicate {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .node-action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        /* المنافذ */
+        .port {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--dark-bg);
+            border: 2px solid var(--text-muted);
+            cursor: crosshair;
+            transition: all 0.2s;
+            z-index: 20;
+        }
+        
+        .port.out {
+            right: -6px; /* منفذ الخرج على اليمين */
+        }
+        
+        .port.in {
+            left: -6px; /* منفذ الدخل على اليسار */
+        }
+        
+        .port:hover, .port.connected {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            transform: scale(1.3);
+        }
+        
+        /* لوحة التحكم */
+        .control-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1rem;
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+        }
+        
+        .panel-section {
+            margin-bottom: 1.25rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .panel-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .panel-title.inputs { color: #10b981; }
+        .panel-title.outputs { color: #fbbf24; }
+        .panel-title.results { color: var(--primary-light); }
+        
+        .input-item, .led-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem;
+            background: var(--dark-bg);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: var(--dark-surface);
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            transition: 0.3s;
+        }
+        
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            right: 3px;
+            transition: 0.3s;
+        }
+        
+        .toggle.on {
+            background: #10b981;
+        }
+        
+        .toggle.on::after {
+            right: 23px;
+        }
+        
+        .led-bulb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #444;
+            transition: 0.3s;
+        }
+        
+        .led-bulb.on {
+            background: #fbbf24;
+            box-shadow: 0 0 15px #fbbf24;
+        }
+        
+        .led-val {
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .led-val.on {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .led-val.off {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat {
+            background: var(--dark-bg);
+            padding: 0.75rem 0.5rem;
+            border-radius: 10px;
+        }
+        
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-light);
+        }
+        
+        .stat-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        .explain-box {
+            background: var(--dark-bg);
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .explain-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+        }
+        
+        .explain-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .explain-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .explain-result {
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+        
+        /* الزر العائم */
+        .pro-mode-floating-btn {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(56, 189, 248, 0.4);
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        
+        .pro-mode-floating-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.5);
+        }
+        
+        /* القوائم والنوافذ المنبثقة */
+        .context-menu {
+            position: fixed;
+            background: var(--dark-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 0.5rem 0;
+            min-width: 150px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .context-menu.show {
+            display: block;
+        }
+        
+        .context-item {
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        
+        .context-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .context-item.danger {
+            color: #ef4444;
+        }
+        
+        .context-divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 0.5rem 0;
+        }
+        
+        .prop-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--dark-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            min-width: 280px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        
+        .prop-panel.show {
+            display: block;
+        }
+        
+        .prop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .prop-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .prop-row {
+            margin-bottom: 1rem;
+        }
+        
+        .prop-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        
+        .prop-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: var(--dark-bg);
+            color: white;
+        }
+        
+        .truth-table-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--dark-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        
+        .truth-table-modal.show {
+            display: block;
+        }
+        
+        .truth-table-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        /* دليل المبتدئين */
+        .tutorial-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tutorial-overlay.show {
+            display: flex;
+        }
+        
+        .tutorial-modal {
+            background: var(--dark-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            animation: zoomIn 0.3s ease;
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .tutorial-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tutorial-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+        }
+        
+        .tutorial-steps {
+            text-align: right;
+            margin: 2rem 0;
+        }
+        
+        .tutorial-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            padding: 1rem;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .tutorial-step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .tutorial-step-text {
+            flex: 1;
+        }
+        
+        .tutorial-step-text strong {
+            color: var(--secondary-color);
+        }
+        
+        .tutorial-checkbox {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+        }
+        
+        .tutorial-checkbox input {
+            width: 18px;
+            height: 18px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .builder-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar, .control-panel {
+                position: static;
+            }
+        }
+    </style>
+
+    <!-- دليل المبتدئين -->
+    <div class="tutorial-overlay" id="tutorialOverlay">
+        <div class="tutorial-modal">
+            <div class="tutorial-icon">🎓</div>
+            <div class="tutorial-title">مرحباً بك في منشئ الدوائر!</div>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">تعلم كيف تبني دوائرك المنطقية في 4 خطوات بسيطة</p>
+            
+            <div class="tutorial-steps">
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">1</div>
+                    <div class="tutorial-step-text">
+                        <strong>اسحب المكونات</strong> من الشريط الأيمن وأفلتها في منطقة العمل
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">2</div>
+                    <div class="tutorial-step-text">
+                        <strong>وصّل المكونات</strong> بالضغط على المنفذ الأخضر وسحبه للمنفذ الآخر
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">3</div>
+                    <div class="tutorial-step-text">
+                        <strong>انقر مرتين على المفتاح</strong> لتبديل قيمته بين 0 و 1
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">4</div>
+                    <div class="tutorial-step-text">
+                        <strong>شاهد النتيجة</strong> في لمبة LED وتابع الشرح في اللوحة اليسرى
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-lg" onclick="closeTutorial()" style="width: 100%;">
+                <i class="fas fa-rocket"></i> ابدأ البناء!
+            </button>
+            
+            <label class="tutorial-checkbox">
+                <input type="checkbox" id="dontShowAgain">
+                لا تظهر هذا مرة أخرى
+            </label>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="builder-layout">
+            <!-- الشريط الجانبي - المكونات -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title"><i class="fas fa-sign-in-alt"></i> المدخلات والمخرجات</div>
+                    <div class="components-list">
+                        <div class="comp-btn input" draggable="true" data-type="input"><i class="fas fa-toggle-on"></i>مفتاح</div>
+                        <div class="comp-btn led" draggable="true" data-type="led"><i class="fas fa-lightbulb"></i>LED</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title"><i class="fas fa-project-diagram"></i> البوابات الأساسية</div>
+                    <div class="components-list">
+                        <div class="comp-btn and" draggable="true" data-type="and"><i class="fas fa-grip-lines"></i>AND</div>
+                        <div class="comp-btn or" draggable="true" data-type="or"><i class="fas fa-code-branch"></i>OR</div>
+                        <div class="comp-btn not" draggable="true" data-type="not"><i class="fas fa-exclamation-circle"></i>NOT</div>
+                        <div class="comp-btn buffer" draggable="true" data-type="buffer"><i class="fas fa-arrow-right"></i>Buffer</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title"><i class="fas fa-random"></i> البوابات المتقدمة</div>
+                    <div class="components-list">
+                        <div class="comp-btn xor" draggable="true" data-type="xor"><i class="fas fa-random"></i>XOR</div>
+                        <div class="comp-btn xnor" draggable="true" data-type="xnor"><i class="fas fa-equals"></i>XNOR</div>
+                        <div class="comp-btn nand" draggable="true" data-type="nand"><i class="fas fa-ban"></i>NAND</div>
+                        <div class="comp-btn nor" draggable="true" data-type="nor"><i class="fas fa-times-circle"></i>NOR</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title"><i class="fas fa-magic"></i> قوالب جاهزة</div>
+                    <div class="template-grid">
+                        <button class="btn btn-secondary template-btn" onclick="loadTemplate('and2')">AND</button>
+                        <button class="btn btn-secondary template-btn" onclick="loadTemplate('or2')">OR</button>
+                        <button class="btn btn-secondary template-btn" onclick="loadTemplate('halfAdder')">Half Adder</button>
+                        <button class="btn btn-secondary template-btn" onclick="loadTemplate('xorNand')">XOR من NAND</button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section" style="border-bottom: none;">
+                    <div class="sidebar-title"><i class="fas fa-keyboard"></i> اختصارات</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                        <div style="margin-bottom: 0.3rem;"><kbd>Del</kbd> حذف المحدد</div>
+                        <div style="margin-bottom: 0.3rem;"><kbd>Ctrl+D</kbd> تكرار</div>
+                        <div style="margin-bottom: 0.3rem;"><kbd>Ctrl+A</kbd> تحديد الكل</div>
+                        <div style="margin-bottom: 0.3rem;"><kbd>Space</kbd> تشغيل</div>
+                        <div><kbd>Esc</kbd> إلغاء</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- منطقة العمل -->
+            <div class="workspace">
+                <div class="workspace-toolbar">
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" onclick="clearAll()" title="مسح الكل"><i class="fas fa-trash"></i></button>
+                        <button class="toolbar-btn" onclick="runSim()" title="تشغيل"><i class="fas fa-play"></i></button>
+                        <button class="toolbar-btn" id="wireMode" onclick="toggleWireMode()" title="وضع التوصيل"><i class="fas fa-plug"></i></button>
+                        <button class="toolbar-btn" onclick="selectAll()" title="تحديد الكل"><i class="fas fa-object-group"></i></button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" onclick="undoAction()" title="تراجع"><i class="fas fa-undo"></i></button>
+                        <button class="toolbar-btn" onclick="redoAction()" title="إعادة"><i class="fas fa-redo"></i></button>
+                        <button class="toolbar-btn" onclick="generateTruthTable()" title="إنشاء جدول الحقيقة" style="background: var(--accent-color);"><i class="fas fa-table"></i></button>
+                        <button class="toolbar-btn" onclick="window.print()" title="تصدير كصورة/طباعة"><i class="fas fa-file-export"></i></button>
+                        <button class="toolbar-btn" onclick="saveCircuit()" title="حفظ الدائرة" style="background: var(--secondary-color);"><i class="fas fa-save"></i></button>
+                        <button class="toolbar-btn" onclick="showLoadDialog()" title="تحميل دائرة"><i class="fas fa-folder-open"></i></button>
+                        <a href="builder-pro.html" class="toolbar-btn" title="الوضع الاحترافي" style="background: #38bdf8; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none;"><i class="fas fa-rocket"></i></a>
+                    </div>
+                    <div class="zoom-controls">
+                        <button class="toolbar-btn" onclick="zoomOut()"><i class="fas fa-minus"></i></button>
+                        <span class="zoom-level" id="zoomLevel">100%</span>
+                        <button class="toolbar-btn" onclick="zoomIn()"><i class="fas fa-plus"></i></button>
+                        <button class="toolbar-btn" onclick="resetZoom()"><i class="fas fa-expand"></i></button>
+                    </div>
+                </div>
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <div class="canvas" id="canvas">
+                        <div class="canvas-grid"></div>
+                        <svg class="wires-svg" id="wiresSvg"></svg>
+                        <div class="drop-zone" id="dropZone">
+                            <i class="fas fa-mouse-pointer"></i>
+                            <div>اسحب المكونات هنا</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم -->
+            <div class="control-panel">
+                <div class="panel-section">
+                    <div class="panel-title inputs"><i class="fas fa-sliders-h"></i> المدخلات</div>
+                    <div id="inputsPanel"><p style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">أضف مفاتيح</p></div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title outputs"><i class="fas fa-lightbulb"></i> المخرجات</div>
+                    <div id="outputsPanel"><p style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">أضف لمبات LED</p></div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title results"><i class="fas fa-book-open"></i> الشرح</div>
+                    <div id="explainPanel">
+                        <div class="explain-box">
+                            <p style="color: var(--text-muted); text-align: center; font-size: 0.85rem;">ابنِ دائرتك لمشاهدة الشرح</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat"><div class="stat-val" id="nodeCount">0</div><div class="stat-lbl">مكونات</div></div>
+                    <div class="stat"><div class="stat-val" id="wireCount">0</div><div class="stat-lbl">كابلات</div></div>
+                    <div class="stat"><div class="stat-val" id="gateCount">0</div><div class="stat-lbl">بوابات</div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <a href="builder-pro.html" class="pro-mode-floating-btn" title="انتقل إلى المختبر المتقدم">
+        <i class="fas fa-rocket"></i>
+        <span>الوضع الاحترافي</span>
+    </a>
+
+    <!-- قائمة السياق -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-item" onclick="duplicateSelected()"><i class="fas fa-copy"></i> تكرار</div>
+        <div class="context-item" onclick="editSelected()"><i class="fas fa-edit"></i> تعديل</div>
+        <div class="context-divider"></div>
+        <div class="context-item danger" onclick="deleteSelected()"><i class="fas fa-trash"></i> حذف</div>
+    </div>
+
+    <!-- لوحة الخصائص -->
+    <div class="prop-panel" id="propPanel">
+        <div class="prop-header">
+            <h4><i class="fas fa-cog"></i> الخصائص</h4>
+            <button class="prop-close" onclick="closePropPanel()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="prop-row">
+            <div class="prop-label">الاسم</div>
+            <input type="text" class="prop-input" id="propName" placeholder="اسم المكون">
+        </div>
+        <div class="prop-row">
+            <div class="prop-label">اللون</div>
+            <input type="color" class="prop-input" id="propColor" value="#6366f1">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" onclick="applyProps()">تطبيق</button>
+    </div>
+
+    <!-- حوار الحفظ والتحميل -->
+    <div class="prop-panel" id="loadDialog" style="width: 350px;">
+        <div class="prop-header">
+            <h4><i class="fas fa-folder-open"></i> الدوائر المحفوظة</h4>
+            <button class="prop-close" onclick="closeLoadDialog()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="savedCircuitsList" style="max-height: 300px; overflow-y: auto;"></div>
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+            <div class="prop-label">حفظ الدائرة الحالية</div>
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" class="prop-input" id="circuitName" placeholder="اسم الدائرة" style="flex: 1;">
+                <button class="btn btn-primary" onclick="saveCircuitWithName()"><i class="fas fa-save"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- حوار جدول الحقيقة -->
+    <div class="truth-table-modal" id="truthTableModal">
+        <div class="truth-table-modal-header">
+            <h4><i class="fas fa-table"></i> جدول الحقيقة التلقائي</h4>
+            <button class="prop-close" onclick="closeTruthTable()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="truthTableResult"></div>
+        <div style="margin-top: 1rem; text-align: center;">
+            <button class="btn btn-secondary" onclick="closeTruthTable()">إغلاق</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>
+        </p>
+    </footer>
+
+    <script>
+        // ========== المتغيرات ==========
+        const canvas = document.getElementById('canvas');
+        const wiresSvg = document.getElementById('wiresSvg');
+        let nodes = [];
+        let wires = [];
+        let nodeId = 0;
+        let wireId = 0;
+        let selected = null;
+        let selectedWire = null;
+        let dragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let wireMode = false;
+        let drawingWire = null;
+        let wireStart = null;
+        let zoom = 1;
+        let history = [];
+        let historyIndex = -1;
+
+        const gateInfo = {
+            input: { icon: 'fa-toggle-on', label: 'IN', ins: 0, outs: 1 },
+            led: { icon: 'fa-lightbulb', label: 'LED', ins: 1, outs: 0 },
+            and: { icon: 'fa-grip-lines', label: 'AND', ins: 2, outs: 1 },
+            or: { icon: 'fa-code-branch', label: 'OR', ins: 2, outs: 1 },
+            not: { icon: 'fa-exclamation-circle', label: 'NOT', ins: 1, outs: 1 },
+            buffer: { icon: 'fa-arrow-right', label: 'BUF', ins: 1, outs: 1 },
+            xor: { icon: 'fa-random', label: 'XOR', ins: 2, outs: 1 },
+            xnor: { icon: 'fa-equals', label: 'XNOR', ins: 2, outs: 1 },
+            nand: { icon: 'fa-ban', label: 'NAND', ins: 2, outs: 1 },
+            nor: { icon: 'fa-times-circle', label: 'NOR', ins: 2, outs: 1 }
+        };
+
+        // ========== دليل المبتدئين ==========
+        function showTutorial() {
+            document.getElementById('tutorialOverlay').classList.add('show');
+        }
+        
+        function closeTutorial() {
+            document.getElementById('tutorialOverlay').classList.remove('show');
+            if (document.getElementById('dontShowAgain').checked) {
+                localStorage.setItem('builderTutorialSeen', 'true');
+            }
+        }
+        
+        // إظهار الدليل عند الزيارة الأولى
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!localStorage.getItem('builderTutorialSeen')) {
+                setTimeout(showTutorial, 500);
+            }
+        });
+
+        // ========== السحب والإفلات ==========
+        document.querySelectorAll('.comp-btn').forEach(btn => {
+            btn.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('type', btn.dataset.type);
+                btn.style.opacity = '0.5';
+            });
+            btn.addEventListener('dragend', () => btn.style.opacity = '1');
+        });
+
+        canvas.addEventListener('dragover', e => { e.preventDefault(); });
+        canvas.addEventListener('drop', e => {
+            e.preventDefault();
+            const type = e.dataTransfer.getData('type');
+            if (type) {
+                const rect = canvas.getBoundingClientRect();
+                // حساب الموقع النسبي داخل الـ canvas
+                const scrollLeft = canvas.parentElement.scrollLeft;
+                const scrollTop = canvas.parentElement.scrollTop;
+                const x = (e.clientX - rect.left + scrollLeft) / zoom;
+                const y = (e.clientY - rect.top + scrollTop) / zoom;
+                addNode(type, Math.max(20, x - 40), Math.max(20, y - 25));
+            }
+        });
+
+        // ========== إدارة العقد ==========
+        function addNode(type, x, y) {
+            const id = 'n' + nodeId++;
+            const info = gateInfo[type];
+            const node = { id, type, x: Math.max(10, x), y: Math.max(10, y), value: type === 'input' ? 0 : null, name: info.label, inputs: [], outputs: [] };
+            nodes.push(node);
+            renderNode(node);
+            updateUI();
+            saveState();
+            document.getElementById('dropZone').classList.add('hidden');
+            if (window.SoundManager) SoundManager.play('click');
+        }
+
+        function renderNode(node) {
+            const info = gateInfo[node.type];
+            const div = document.createElement('div');
+            div.id = node.id;
+            div.className = `node type-${node.type}`;
+            div.style.cssText = `left:${node.x}px;top:${node.y}px;`;
+            
+            div.innerHTML = `
+                <div class="node-actions">
+                    <button class="node-action-btn duplicate" onclick="duplicateNode('${node.id}')" title="تكرار"><i class="fas fa-copy"></i></button>
+                    <button class="node-action-btn delete" onclick="deleteNode('${node.id}')" title="حذف"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="node-icon"><i class="fas ${info.icon}"></i></div>
+                <div class="node-label">${node.name || info.label}</div>
+                ${node.type === 'input' ? `<div class="node-value">${node.value}</div>` : ''}
+            `;
+
+            // منافذ الإخراج
+            if (info.outs > 0) {
+                const port = document.createElement('div');
+                port.className = 'port out';
+                port.style.top = '50%';
+                port.style.transform = 'translateY(-50%)';
+                port.dataset.nodeId = node.id;
+                port.dataset.portType = 'out';
+                port.addEventListener('mousedown', startWire);
+                div.appendChild(port);
+            }
+
+            // منافذ الإدخال
+            for (let i = 0; i < info.ins; i++) {
+                const port = document.createElement('div');
+                port.className = 'port in';
+                port.style.top = info.ins === 1 ? '50%' : (i === 0 ? '30%' : '70%');
+                port.style.transform = 'translateY(-50%)';
+                port.dataset.nodeId = node.id;
+                port.dataset.portType = 'in';
+                port.dataset.portIndex = i;
+                port.addEventListener('mouseup', endWire);
+                div.appendChild(port);
+            }
+
+            // أحداث السحب
+            div.addEventListener('mousedown', e => {
+                if (e.target.closest('.node-action-btn') || e.target.classList.contains('port')) return;
+                selectNode(node);
+                dragging = true;
+                const rect = canvas.getBoundingClientRect();
+                const scrollLeft = canvas.parentElement.scrollLeft;
+                const scrollTop = canvas.parentElement.scrollTop;
+                const mouseX = (e.clientX - rect.left + scrollLeft) / zoom;
+                const mouseY = (e.clientY - rect.top + scrollTop) / zoom;
+                dragOffset.x = mouseX - node.x;
+                dragOffset.y = mouseY - node.y;
+            });
+
+            // نقر مزدوج للتبديل
+            if (node.type === 'input') {
+                div.addEventListener('dblclick', () => toggleInput(node.id));
+            }
+
+            // قائمة السياق
+            div.addEventListener('contextmenu', e => {
+                e.preventDefault();
+                selectNode(node);
+                showContextMenu(e.clientX, e.clientY);
+            });
+
+            canvas.appendChild(div);
+        }
+
+        function selectNode(node) {
+            document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+            if (node) {
+                selected = node;
+                document.getElementById(node.id).classList.add('selected');
+            } else {
+                selected = null;
+            }
+        }
+
+        function deleteNode(id) {
+            wires = wires.filter(w => w.from !== id && w.to !== id);
+            nodes = nodes.filter(n => n.id !== id);
+            document.getElementById(id)?.remove();
+            renderWires();
+            updateUI();
+            saveState();
+            if (nodes.length === 0) document.getElementById('dropZone').classList.remove('hidden');
+            if (window.SoundManager) SoundManager.play('click');
+        }
+
+        function duplicateNode(id) {
+            const node = nodes.find(n => n.id === id);
+            if (node) addNode(node.type, node.x + 30, node.y + 30);
+        }
+
+        function toggleInput(id) {
+            const node = nodes.find(n => n.id === id);
+            if (node && node.type === 'input') {
+                node.value = node.value === 0 ? 1 : 0;
+                const div = document.getElementById(id);
+                div.querySelector('.node-value').textContent = node.value;
+                div.classList.toggle('val-1', node.value === 1);
+                updateUI();
+                runSim();
+                if (window.SoundManager) SoundManager.play('toggle');
+            }
+        }
+
+        // ========== تحريك العقد ==========
+        document.addEventListener('mousemove', e => {
+            if (dragging && selected) {
+                const rect = canvas.getBoundingClientRect();
+                const scrollLeft = canvas.parentElement.scrollLeft;
+                const scrollTop = canvas.parentElement.scrollTop;
+                const newX = (e.clientX - rect.left + scrollLeft) / zoom - dragOffset.x;
+                const newY = (e.clientY - rect.top + scrollTop) / zoom - dragOffset.y;
+                selected.x = Math.max(10, Math.min(newX, 1900));
+                selected.y = Math.max(10, Math.min(newY, 1400));
+                const div = document.getElementById(selected.id);
+                div.style.left = selected.x + 'px';
+                div.style.top = selected.y + 'px';
+                renderWires();
+            }
+            if (drawingWire) {
+                const rect = canvas.getBoundingClientRect();
+                updateDrawingWire((e.clientX - rect.left) / zoom, (e.clientY - rect.top) / zoom);
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (dragging) { dragging = false; saveState(); }
+            if (drawingWire) cancelWire();
+        });
+
+        // ========== الأسلاك ==========
+        function startWire(e) {
+            e.stopPropagation();
+            wireStart = { nodeId: e.target.dataset.nodeId, el: e.target };
+            drawingWire = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            drawingWire.classList.add('wire', 'drawing');
+            wiresSvg.appendChild(drawingWire);
+        }
+
+        function updateDrawingWire(endX, endY) {
+            if (!drawingWire || !wireStart) return;
+            const startRect = wireStart.el.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            const x1 = (startRect.left + 6 - canvasRect.left) / zoom;
+            const y1 = (startRect.top + 6 - canvasRect.top) / zoom;
+            const mx = (x1 + endX) / 2;
+            drawingWire.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${endY} ${endX},${endY}`);
+        }
+
+        function endWire(e) {
+            if (!wireStart) return;
+            e.stopPropagation();
+            const toId = e.target.dataset.nodeId;
+            const toIdx = parseInt(e.target.dataset.portIndex || 0);
+            
+            if (toId && toId !== wireStart.nodeId) {
+                const wire = { id: 'w' + wireId++, from: wireStart.nodeId, to: toId, toIdx };
+                wires.push(wire);
+                wireStart.el.classList.add('connected');
+                e.target.classList.add('connected');
+                renderWires();
+                updateUI();
+                runSim();
+                saveState();
+                if (window.SoundManager) SoundManager.play('success');
+            }
+            cancelWire();
+        }
+
+        function cancelWire() {
+            if (drawingWire) { drawingWire.remove(); drawingWire = null; }
+            wireStart = null;
+        }
+
+        function renderWires() {
+            wiresSvg.innerHTML = '';
+            const cr = canvas.getBoundingClientRect();
+            wires.forEach(w => {
+                const fromN = nodes.find(n => n.id === w.from);
+                const toN = nodes.find(n => n.id === w.to);
+                if (!fromN || !toN) return;
+                const fromP = document.querySelector(`#${w.from} .port.out`);
+                const toP = document.querySelectorAll(`#${w.to} .port.in`)[w.toIdx];
+                if (!fromP || !toP) return;
+                const fr = fromP.getBoundingClientRect();
+                const tr = toP.getBoundingClientRect();
+                const x1 = (fr.left + 6 - cr.left) / zoom;
+                const y1 = (fr.top + 6 - cr.top) / zoom;
+                const x2 = (tr.left + 6 - cr.left) / zoom;
+                const y2 = (tr.top + 6 - cr.top) / zoom;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.id = w.id;
+                path.classList.add('wire');
+                if (fromN.value === 1) path.classList.add('active');
+                const mx = (x1 + x2) / 2;
+                path.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+                wiresSvg.appendChild(path);
+            });
+        }
+
+        // ========== المحاكاة ==========
+        function runSim() {
+            nodes.forEach(n => { if (n.type !== 'input') n.value = null; });
+            let steps = [];
+            let changed = true;
+            let iter = 0;
+            while (changed && iter++ < 50) {
+                changed = false;
+                nodes.forEach(n => {
+                    if (n.type === 'input') return;
+                    const info = gateInfo[n.type];
+                    const vals = [];
+                    wires.filter(w => w.to === n.id).forEach(w => {
+                        const from = nodes.find(x => x.id === w.from);
+                        if (from && from.value !== null) vals[w.toIdx] = from.value;
+                    });
+                    if (vals.filter(v => v !== undefined).length >= info.ins) {
+                        const a = vals[0] || 0, b = vals[1] || 0;
+                        let res = null;
+                        switch (n.type) {
+                            case 'and': res = a & b; break;
+                            case 'or': res = a | b; break;
+                            case 'not': res = a ^ 1; break;
+                            case 'buffer': res = a; break;
+                            case 'xor': res = a ^ b; break;
+                            case 'xnor': res = (a ^ b) ^ 1; break;
+                            case 'nand': res = (a & b) ^ 1; break;
+                            case 'nor': res = (a | b) ^ 1; break;
+                            case 'led': res = a; break;
+                        }
+                        if (res !== null && res !== n.value) {
+                            if (!['input', 'led'].includes(n.type)) {
+                                steps.push({ gate: n.type.toUpperCase(), ins: [a, b].slice(0, info.ins), out: res });
+                            }
+                            n.value = res;
+                            changed = true;
+                        }
+                    }
+                });
+            }
+            updateVisuals();
+            showExplanation(steps);
+        }
+
+        function updateVisuals() {
+            nodes.filter(n => n.type === 'led').forEach(n => {
+                const div = document.getElementById(n.id);
+                div.classList.toggle('lit', n.value === 1);
+            });
+            renderWires();
+        }
+
+        function showExplanation(steps) {
+            const inputs = nodes.filter(n => n.type === 'input');
+            const leds = nodes.filter(n => n.type === 'led');
+            let html = '<div class="explain-box">';
+            if (inputs.length === 0) {
+                html += '<p style="color:var(--text-muted);text-align:center;font-size:0.85rem;">أضف مدخلات</p>';
+            } else {
+                html += '<div class="explain-step"><div class="explain-num">1</div><div class="explain-text"><strong>المدخلات:</strong> ';
+                html += inputs.map((n, i) => `IN${i+1}=<span class="explain-result">${n.value}</span>`).join('، ');
+                html += '</div></div>';
+                steps.forEach((s, i) => {
+                    const sym = { AND: '·', OR: '+', NOT: "'", XOR: '⊕', XNOR: '⊙', NAND: '↑', NOR: '↓', BUF: '→' }[s.gate] || '?';
+                    html += `<div class="explain-step"><div class="explain-num">${i+2}</div><div class="explain-text"><strong>${s.gate}:</strong> ${s.ins.join(` ${sym} `)} = <span class="explain-result">${s.out}</span></div></div>`;
+                });
+                if (leds.length > 0) {
+                    html += `<div class="explain-step" style="background:rgba(16,185,129,0.15);"><div class="explain-num" style="background:var(--secondary-color);">✓</div><div class="explain-text"><strong>النتيجة:</strong> `;
+                    html += leds.map((n, i) => `LED${i+1}=<span class="explain-result">${n.value === 1 ? '1 💡' : '0'}</span>`).join('، ');
+                    html += '</div></div>';
+                }
+            }
+            html += '</div>';
+            document.getElementById('explainPanel').innerHTML = html;
+        }
+
+        // ========== واجهة المستخدم ==========
+        function updateUI() {
+            document.getElementById('nodeCount').textContent = nodes.length;
+            document.getElementById('wireCount').textContent = wires.length;
+            document.getElementById('gateCount').textContent = nodes.filter(n => !['input', 'led'].includes(n.type)).length;
+
+            const inputs = nodes.filter(n => n.type === 'input');
+            document.getElementById('inputsPanel').innerHTML = inputs.length === 0 
+                ? '<p style="color:var(--text-muted);font-size:0.85rem;text-align:center;">أضف مفاتيح</p>'
+                : inputs.map((n, i) => `<div class="input-item"><label>مدخل ${i+1}</label><div class="toggle ${n.value ? 'on' : ''}" onclick="toggleInput('${n.id}')"></div></div>`).join('');
+
+            const leds = nodes.filter(n => n.type === 'led');
+            document.getElementById('outputsPanel').innerHTML = leds.length === 0
+                ? '<p style="color:var(--text-muted);font-size:0.85rem;text-align:center;">أضف لمبات LED</p>'
+                : leds.map((n, i) => `<div class="led-item"><div class="led-bulb ${n.value === 1 ? 'on' : ''}"></div><span class="led-text">LED ${i+1}</span><span class="led-val ${n.value === 1 ? 'on' : 'off'}">${n.value ?? '-'}</span></div>`).join('');
+        }
+
+        // ========== الأدوات ==========
+        function clearAll() {
+            nodes = []; wires = []; nodeId = 0; wireId = 0;
+            document.querySelectorAll('.node').forEach(n => n.remove());
+            wiresSvg.innerHTML = '';
+            document.getElementById('dropZone').classList.remove('hidden');
+            updateUI();
+            saveState();
+            if (window.SoundManager) SoundManager.play('click');
+        }
+
+        function toggleWireMode() {
+            wireMode = !wireMode;
+            document.getElementById('wireMode').classList.toggle('active', wireMode);
+        }
+
+        function selectAll() {
+            nodes.forEach(n => document.getElementById(n.id).classList.add('selected'));
+        }
+
+        function zoomIn() { zoom = Math.min(2, zoom + 0.1); applyZoom(); }
+        function zoomOut() { zoom = Math.max(0.5, zoom - 0.1); applyZoom(); }
+        function resetZoom() { zoom = 1; applyZoom(); }
+        function applyZoom() {
+            canvas.style.transform = `scale(${zoom})`;
+            document.getElementById('zoomLevel').textContent = Math.round(zoom * 100) + '%';
+            renderWires();
+        }
+
+        // ========== القوالب ==========
+        function loadTemplate(name) {
+            clearAll();
+            setTimeout(() => {
+                switch (name) {
+                    case 'and2':
+                        addNode('input', 50, 60); addNode('input', 50, 160);
+                        addNode('and', 180, 110); addNode('led', 310, 110);
+                        break;
+                    case 'or2':
+                        addNode('input', 50, 60); addNode('input', 50, 160);
+                        addNode('or', 180, 110); addNode('led', 310, 110);
+                        break;
+                    case 'halfAdder':
+                        addNode('input', 40, 60); addNode('input', 40, 180);
+                        addNode('xor', 160, 60); addNode('and', 160, 180);
+                        addNode('led', 290, 60); addNode('led', 290, 180);
+                        break;
+                    case 'xorNand':
+                        addNode('input', 30, 60); addNode('input', 30, 200);
+                        addNode('nand', 130, 130); addNode('nand', 250, 60);
+                        addNode('nand', 250, 200); addNode('nand', 370, 130);
+                        addNode('led', 480, 130);
+                        break;
+                }
+                if (window.SoundManager) SoundManager.play('success');
+            }, 100);
+        }
+
+        // ========== قائمة السياق ==========
+        function showContextMenu(x, y) {
+            const menu = document.getElementById('contextMenu');
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            menu.classList.add('show');
+        }
+        document.addEventListener('click', () => document.getElementById('contextMenu').classList.remove('show'));
+        function duplicateSelected() { if (selected) duplicateNode(selected.id); }
+        function deleteSelected() { if (selected) deleteNode(selected.id); selected = null; }
+        function editSelected() { if (selected) { document.getElementById('propName').value = selected.name || ''; document.getElementById('propPanel').classList.add('show'); } }
+        function closePropPanel() { document.getElementById('propPanel').classList.remove('show'); }
+        function applyProps() {
+            if (selected) {
+                selected.name = document.getElementById('propName').value;
+                document.querySelector(`#${selected.id} .node-label`).textContent = selected.name;
+            }
+            closePropPanel();
+        }
+
+        // ========== التاريخ ==========
+        function saveState() {
+            history = history.slice(0, historyIndex + 1);
+            history.push(JSON.stringify({ nodes, wires }));
+            historyIndex++;
+            if (history.length > 50) { history.shift(); historyIndex--; }
+        }
+        function undoAction() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                restoreState(JSON.parse(history[historyIndex]));
+            }
+        }
+        function redoAction() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                restoreState(JSON.parse(history[historyIndex]));
+            }
+        }
+        function restoreState(state) {
+            nodes = state.nodes; wires = state.wires;
+            document.querySelectorAll('.node').forEach(n => n.remove());
+            nodes.forEach(n => renderNode(n));
+            renderWires();
+            updateUI();
+        }
+
+        // ========== اختصارات لوحة المفاتيح ==========
+        document.addEventListener('keydown', e => {
+            if (e.target.tagName === 'INPUT') return;
+            if (e.key === 'Delete' && selected) { deleteNode(selected.id); selected = null; }
+            if (e.ctrlKey && e.key === 'd' && selected) { e.preventDefault(); duplicateNode(selected.id); }
+            if (e.ctrlKey && e.key === 'a') { e.preventDefault(); selectAll(); }
+            if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undoAction(); }
+            if (e.ctrlKey && e.key === 'y') { e.preventDefault(); redoAction(); }
+            if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveCircuit(); }
+            if (e.code === 'Space') { e.preventDefault(); runSim(); }
+            if (e.key === 'Escape') { selectNode(null); cancelWire(); closePropPanel(); closeLoadDialog(); }
+        });
+
+        canvas.addEventListener('click', e => {
+            if (e.target === canvas || e.target.classList.contains('canvas-grid')) selectNode(null);
+        });
+
+        // ========== حفظ وتحميل الدوائر ==========
+        function getSavedCircuits() {
+            return JSON.parse(localStorage.getItem('savedCircuits') || '[]');
+        }
+
+        function saveCircuit() {
+            showLoadDialog();
+            document.getElementById('circuitName').focus();
+        }
+
+        function saveCircuitWithName() {
+            const name = document.getElementById('circuitName').value.trim();
+            if (!name) {
+                alert('أدخل اسم الدائرة!');
+                return;
+            }
+            if (nodes.length === 0) {
+                alert('لا يوجد مكونات للحفظ!');
+                return;
+            }
+
+            const circuits = getSavedCircuits();
+            const circuit = {
+                name,
+                date: new Date().toLocaleDateString('ar-EG'),
+                nodes: JSON.parse(JSON.stringify(nodes)),
+                wires: JSON.parse(JSON.stringify(wires)),
+                nodeId,
+                wireId
+            };
+
+            // تحديث أو إضافة
+            const existing = circuits.findIndex(c => c.name === name);
+            if (existing >= 0) {
+                circuits[existing] = circuit;
+            } else {
+                circuits.push(circuit);
+            }
+
+            localStorage.setItem('savedCircuits', JSON.stringify(circuits));
+            document.getElementById('circuitName').value = '';
+            renderSavedCircuits();
+            
+            if (window.SoundManager) SoundManager.play('success');
+            alert('تم حفظ الدائرة بنجاح! ✅');
+        }
+
+        function showLoadDialog() {
+            renderSavedCircuits();
+            document.getElementById('loadDialog').classList.add('show');
+        }
+
+        function closeLoadDialog() {
+            document.getElementById('loadDialog').classList.remove('show');
+        }
+
+        function renderSavedCircuits() {
+            const circuits = getSavedCircuits();
+            const container = document.getElementById('savedCircuitsList');
+            
+            if (circuits.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 1rem;">لا توجد دوائر محفوظة</p>';
+                return;
+            }
+
+            container.innerHTML = circuits.map((c, i) => `
+                <div style="display: flex; align-items: center; padding: 0.75rem; background: var(--glass-bg); border-radius: 8px; margin-bottom: 0.5rem;">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">${c.name}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${c.date} | ${c.nodes.length} مكون</div>
+                    </div>
+                    <button class="btn btn-primary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" onclick="loadCircuit(${i})"><i class="fas fa-download"></i></button>
+                    <button class="btn btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="deleteCircuit(${i})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function loadCircuit(index) {
+            const circuits = getSavedCircuits();
+            const circuit = circuits[index];
+            if (!circuit) return;
+
+            // مسح الحالي
+            document.querySelectorAll('.node').forEach(n => n.remove());
+            wiresSvg.innerHTML = '';
+
+            // تحميل الدائرة
+            nodes = circuit.nodes;
+            wires = circuit.wires;
+            nodeId = circuit.nodeId || nodes.length;
+            wireId = circuit.wireId || wires.length;
+
+            nodes.forEach(n => renderNode(n));
+            renderWires();
+            updateUI();
+            saveState();
+
+            document.getElementById('dropZone').classList.add('hidden');
+            closeLoadDialog();
+            
+            if (window.SoundManager) SoundManager.play('success');
+        }
+
+        function deleteCircuit(index) {
+            if (!confirm('هل تريد حذف هذه الدائرة؟')) return;
+            
+            const circuits = getSavedCircuits();
+            circuits.splice(index, 1);
+            localStorage.setItem('savedCircuits', JSON.stringify(circuits));
+            renderSavedCircuits();
+            
+            if (window.SoundManager) SoundManager.play('click');
+        }
+
+        // ========== وظائف إضافية متقدمة ==========
+        function generateTruthTable() {
+            const inputs = nodes.filter(n => n.type === 'input');
+            const leds = nodes.filter(n => n.type === 'led');
+
+            if (inputs.length === 0 || leds.length === 0) {
+                alert('يجب إضافة مدخل واحد على الأقل ولمبة LED واحدة على الأقل!');
+                return;
+            }
+
+            if (inputs.length > 5) {
+                if (!confirm('لديك أكثر من 5 مدخلات، هذا سينتج جدولاً كبيراً جداً. هل تريد الاستمرار؟')) return;
+            }
+
+            const rows = Math.pow(2, inputs.length);
+            let html = '<table class="truth-table"><thead><tr>';
+            
+            // العناوين
+            inputs.forEach((n, i) => html += `<th>IN${i+1}</th>`);
+            leds.forEach((n, i) => html += `<th>LED${i+1}</th>`);
+            html += '</tr></thead><tbody>';
+
+            // حفظ الحالة الحالية للمخلات
+            const originalValues = inputs.map(n => n.value);
+
+            // توليد الصفوف
+            for (let i = 0; i < rows; i++) {
+                html += '<tr>';
+                // ضبط قيم المدخلات بناءً على الرقم الثنائي i
+                const vals = i.toString(2).padStart(inputs.length, '0').split('').map(Number);
+                inputs.forEach((n, idx) => {
+                    n.value = vals[idx];
+                });
+
+                // تشغيل المحاكاة لهذه القيم
+                simulateInternal();
+
+                // إضافة قيم المدخلات للجدول
+                vals.forEach(v => html += `<td class="value-${v}">${v}</td>`);
+                // إضافة قيم المخرجات للجدول
+                leds.forEach(n => html += `<td class="value-${n.value || 0}">${n.value || 0}</td>`);
+                html += '</tr>';
+            }
+
+            html += '</tbody></table>';
+            document.getElementById('truthTableResult').innerHTML = html;
+            document.getElementById('truthTableModal').classList.add('show');
+
+            // استعادة القيم الأصلية
+            inputs.forEach((n, i) => n.value = originalValues[i]);
+            runSim(); // تحديث العرض المرئي
+        }
+
+        // نسخة من runSim لا تحديث الشرح لزيادة السرعة
+        function simulateInternal() {
+            nodes.forEach(n => { if (n.type !== 'input') n.value = null; });
+            let changed = true; let iter = 0;
+            while (changed && iter++ < 50) {
+                changed = false;
+                nodes.forEach(n => {
+                    if (n.type === 'input') return;
+                    const info = gateInfo[n.type];
+                    const vals = [];
+                    wires.filter(w => w.to === n.id).forEach(w => {
+                        const from = nodes.find(x => x.id === w.from);
+                        if (from && from.value !== null) vals[w.toIdx] = from.value;
+                    });
+                    if (vals.filter(v => v !== undefined).length >= info.ins) {
+                        const a = vals[0] || 0, b = vals[1] || 0;
+                        let res = null;
+                        switch (n.type) {
+                            case 'and': res = a & b; break;
+                            case 'or': res = a | b; break;
+                            case 'not': res = a ^ 1; break;
+                            case 'buffer': res = a; break;
+                            case 'xor': res = a ^ b; break;
+                            case 'xnor': res = (a ^ b) ^ 1; break;
+                            case 'nand': res = (a & b) ^ 1; break;
+                            case 'nor': res = (a | b) ^ 1; break;
+                            case 'led': res = a; break;
+                        }
+                        if (res !== null && res !== n.value) { n.value = res; changed = true; }
+                    }
+                });
+            }
+        }
+
+        function closeTruthTable() {
+            document.getElementById('truthTableModal').classList.remove('show');
+        }
+
+        // حفظ الحالة الأولية
+        saveState();
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,1471 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأنظمة العددية - التحويل بين الثنائي والثماني والعشري والست عشري</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="builder.html"><i class="fas fa-drafting-compass"></i> المنشئ</a></li>
+                <li><a href="karnaugh.html"><i class="fas fa-th"></i> K-Map</a></li>
+                <li><a href="flipflops.html"><i class="fas fa-memory"></i> Flip-Flops</a></li>
+                <li><a href="quiz.html"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html" class="active"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                <li><a href="glossary.html"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="about.html"><i class="fas fa-users"></i> الفريق</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="section-header" style="margin-top:2rem">
+            <h1 class="text-gradient"><i class="fas fa-code"></i> تعلم النظام الثنائي (Binary)</h1>
+            <p>افهم كيف تعمل الأرقام الثنائية بطريقة سهلة باستخدام نظام 1-2-4-8</p>
+        </section>
+
+        <!-- القسم 1: مقدمة عن النظام الثنائي -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-lightbulb" style="color: var(--accent-color)"></i> ما هو النظام الثنائي؟</h2>
+            <p style="color: var(--text-secondary); line-height: 2; margin-top: 1rem;">
+                النظام الثنائي (Binary) يستخدم رقمين فقط: <strong style="color: var(--secondary-color)">0</strong> و <strong style="color: var(--secondary-color)">1</strong>.
+                كل خانة في الرقم الثنائي تسمى <strong>"بت" (Bit)</strong> ولها قيمة محددة تعتمد على موقعها.
+            </p>
+            
+            <div class="tip-highlight">
+                <i class="fas fa-star"></i>
+                <strong>القاعدة الذهبية:</strong> كل خانة قيمتها = 2 مرفوعة لقوة موقعها (من اليمين، نبدأ بـ 0)
+            </div>
+        </section>
+
+        <!-- القسم الجديد: محول شامل بين جميع الأنظمة -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-sync-alt" style="color: var(--primary-light)"></i> الأنظمة العددية الأربعة</h2>
+            <p style="color: var(--text-secondary); line-height: 2; margin-bottom: 1.5rem;">
+                في علوم الحاسب، نستخدم 4 أنظمة عددية رئيسية. كل نظام له قاعدة (Base) تحدد عدد الرموز المستخدمة:
+            </p>
+            
+            <style>
+            .systems-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 1.5rem;
+                margin: 2rem 0;
+            }
+            .modern-sys-card {
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                border-radius: 24px;
+                padding: 2rem;
+                position: relative;
+                overflow: hidden;
+                transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                backdrop-filter: blur(10px);
+            }
+            .modern-sys-card::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+                opacity: 0;
+                transition: 0.4s;
+            }
+            .modern-sys-card:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+                border-color: var(--primary-light);
+            }
+            .modern-sys-card:hover::before {
+                opacity: 1;
+            }
+            .sys-icon-bg {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2.5rem;
+                margin-bottom: 1.5rem;
+                background: var(--dark-surface);
+                box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.1);
+                border: 1px solid var(--glass-border);
+                transition: 0.4s;
+            }
+            /* Colors */
+            .modern-sys-card.binary .sys-icon-bg { color: #10b981; border-color: rgba(16, 185, 129, 0.3); }
+            .modern-sys-card.octal .sys-icon-bg { color: #f59e0b; border-color: rgba(245, 158, 11, 0.3); }
+            .modern-sys-card.decimal .sys-icon-bg { color: #6366f1; border-color: rgba(99, 102, 241, 0.3); }
+            .modern-sys-card.hex .sys-icon-bg { color: #ec4899; border-color: rgba(236, 72, 153, 0.3); }
+            
+            .modern-sys-card:hover .sys-icon-bg {
+                transform: rotateY(180deg);
+                box-shadow: 0 0 30px currentColor;
+            }
+
+            .sys-card-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; color: #fff; }
+            .sys-card-badge { 
+                font-family: 'Courier New', monospace; 
+                font-size: 0.9rem; 
+                color: var(--text-muted); 
+                background: rgba(0,0,0,0.2); 
+                padding: 4px 12px; 
+                border-radius: 20px; 
+                margin-bottom: 1.5rem; 
+                border: 1px solid var(--glass-border); 
+            }
+            
+            .sys-card-info { width: 100%; border-top: 1px solid var(--glass-border); padding-top: 1rem; margin-top: auto; }
+            .sys-info-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; font-size: 0.95rem; }
+            .sys-info-row:last-child { margin-bottom: 0; }
+            .sys-info-label { color: var(--text-muted); }
+            .sys-info-value { font-weight: 700; color: var(--text-secondary); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px; }
+        </style>
+
+        <div class="systems-grid">
+            <!-- Binary -->
+            <div class="modern-sys-card binary">
+                <div class="sys-icon-bg"><i class="fas fa-microchip"></i></div>
+                <div class="sys-card-title">النظام الثنائي</div>
+                <div class="sys-card-badge">&lt;/&gt; Base 2</div>
+                <div class="sys-card-info">
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الرموز</span>
+                        <span class="sys-info-value" style="color: #10b981">0, 1</span>
+                    </div>
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الاستخدام</span>
+                        <span class="sys-info-value">لغة الآلة</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Octal -->
+            <div class="modern-sys-card octal">
+                <div class="sys-icon-bg"><i class="fas fa-hashtag"></i></div>
+                <div class="sys-card-title">النظام الثماني</div>
+                <div class="sys-card-badge"># Base 8</div>
+                <div class="sys-card-info">
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الرموز</span>
+                        <span class="sys-info-value" style="color: #f59e0b">0 - 7</span>
+                    </div>
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الاستخدام</span>
+                        <span class="sys-info-value">تبسيط</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Decimal -->
+            <div class="modern-sys-card decimal">
+                <div class="sys-icon-bg"><i class="fas fa-calculator"></i></div>
+                <div class="sys-card-title">النظام العشري</div>
+                <div class="sys-card-badge">123 Base 10</div>
+                <div class="sys-card-info">
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الرموز</span>
+                        <span class="sys-info-value" style="color: #6366f1">0 - 9</span>
+                    </div>
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الاستخدام</span>
+                        <span class="sys-info-value">حياتنا</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Hex -->
+            <div class="modern-sys-card hex">
+                <div class="sys-icon-bg"><i class="fas fa-font"></i></div>
+                <div class="sys-card-title">الست عشري</div>
+                <div class="sys-card-badge">0x Base 16</div>
+                <div class="sys-card-info">
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الرموز</span>
+                        <span class="sys-info-value" style="color: #ec4899">0-9, A-F</span>
+                    </div>
+                    <div class="sys-info-row">
+                        <span class="sys-info-label">الاستخدام</span>
+                        <span class="sys-info-value">عناوين</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </section>
+
+        <!-- المحول الشامل -->
+        <section class="binary-lesson converter-universal">
+            <h2><i class="fas fa-exchange-alt" style="color: var(--secondary-color)"></i> المحول الشامل بين الأنظمة</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem; text-align: center;">
+                أدخل رقمًا واختر النظام المصدر، وسيتم التحويل لجميع الأنظمة مع شرح الخطوات!
+            </p>
+
+            <style>
+                .converter-container-glass {
+                    background: var(--glass-bg);
+                    backdrop-filter: blur(12px);
+                    border: 1px solid var(--glass-border);
+                    border-radius: 24px;
+                    padding: 2.5rem;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+                }
+                .input-group-modern {
+                    display: flex;
+                    background: var(--dark-bg);
+                    border: 1px solid var(--glass-border);
+                    border-radius: 16px;
+                    padding: 0.5rem;
+                    gap: 0.5rem;
+                    margin-bottom: 2.5rem;
+                    flex-wrap: wrap;
+                }
+                .input-group-modern input, 
+                .input-group-modern select {
+                    background: transparent;
+                    border: none;
+                    color: #fff;
+                    padding: 1rem 1.5rem;
+                    font-size: 1.1rem;
+                    outline: none;
+                }
+                .input-group-modern input { flex: 2; min-width: 200px; }
+                .input-group-modern select { 
+                    flex: 1; 
+                    min-width: 180px; 
+                    border-left: 1px solid var(--glass-border); 
+                    color: var(--primary-light);
+                    cursor: pointer;
+                }
+                .input-group-modern select option { background: var(--dark-surface); padding: 10px; }
+                
+                .btn-modern-action {
+                    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                    color: white;
+                    border: none;
+                    border-radius: 12px;
+                    padding: 0 2.5rem;
+                    font-weight: 700;
+                    font-size: 1.1rem;
+                    cursor: pointer;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
+                .btn-modern-action:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+                    filter: brightness(1.1);
+                }
+                
+                .results-grid-modern {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 1.5rem;
+                }
+                .result-card-modern {
+                    background: rgba(255,255,255,0.03);
+                    border-radius: 20px;
+                    padding: 1.5rem;
+                    border: 1px solid var(--glass-border);
+                    transition: 0.3s;
+                    position: relative;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                }
+                .result-card-modern:hover {
+                    background: rgba(255,255,255,0.06);
+                    transform: translateY(-5px);
+                    border-color: rgba(255,255,255,0.2);
+                }
+                .result-card-modern::before {
+                    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+                }
+                .result-card-modern.binary::before { background: #10b981; }
+                .result-card-modern.octal::before { background: #f59e0b; }
+                .result-card-modern.decimal::before { background: #6366f1; }
+                .result-card-modern.hex::before { background: #ec4899; }
+                
+                .res-label { 
+                    font-size: 0.9rem; 
+                    color: var(--text-muted); 
+                    margin-bottom: 0.8rem; 
+                    display:flex; align-items:center; gap:0.6rem;
+                    font-weight: 600;
+                }
+                .res-value { 
+                    font-family: 'Courier New', monospace; 
+                    font-size: 1.5rem; 
+                    font-weight:800; 
+                    color:#fff; 
+                    word-break: break-all;
+                    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+                }
+                
+                /* Table Styles for Next Sections */
+                .table-glass-wrapper {
+                    background: var(--glass-bg);
+                    border-radius: 24px;
+                    padding: 5px;
+                    border: 1px solid var(--glass-border);
+                    overflow: hidden;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                    margin-top: 2rem;
+                }
+                .table-scroll { overflow-x: auto; padding: 1rem; }
+                .styled-table {
+                    width: 100%;
+                    border-collapse: separate;
+                    border-spacing: 0;
+                    min-width: 600px;
+                }
+                .styled-table th {
+                    background: rgba(99, 102, 241, 0.15);
+                    color: var(--primary-light);
+                    padding: 1.2rem;
+                    text-align: center;
+                    font-weight: 800;
+                    font-size: 1.1rem;
+                    border-bottom: 2px solid var(--glass-border);
+                    white-space: nowrap;
+                }
+                .styled-table td {
+                    padding: 1rem;
+                    text-align: center;
+                    border-bottom: 1px solid rgba(255,255,255,0.05);
+                    transition: 0.2s;
+                    font-family: 'Courier New', monospace;
+                    font-size: 1.1rem;
+                }
+                .styled-table tr:last-child td { border-bottom: none; }
+                .styled-table tr:hover td {
+                    background: rgba(255,255,255,0.05);
+                    color: white;
+                    transform: scale(1.05);
+                    font-weight: bold;
+                    cursor: default;
+                }
+                .styled-table th:first-child { border-top-right-radius: 16px; }
+                .styled-table th:last-child { border-top-left-radius: 16px; }
+            </style>
+
+            <div class="converter-container-glass">
+                <div class="input-group-modern">
+                    <select id="fromBase" onchange="universalConvert()">
+                        <option value="10" selected>من: العشري (10)</option>
+                        <option value="2">من: الثنائي (2)</option>
+                        <option value="8">من: الثماني (8)</option>
+                        <option value="16">من: الست عشري (16)</option>
+                    </select>
+                    <input type="text" id="universalInput" placeholder="أدخل الرقم هنا..." value="255">
+                    <button class="btn-modern-action" onclick="universalConvert()">
+                        <i class="fas fa-sync-alt"></i> حوّل
+                    </button>
+                </div>
+
+                <div class="results-grid-modern">
+                    <div class="result-card-modern binary">
+                        <span class="res-label"><i class="fas fa-code"></i> الثنائي (2)</span>
+                        <div class="res-value" id="resultBinary">-</div>
+                    </div>
+                    <div class="result-card-modern octal">
+                        <span class="res-label"><i class="fas fa-hashtag"></i> الثماني (8)</span>
+                        <div class="res-value" id="resultOctal">-</div>
+                    </div>
+                    <div class="result-card-modern decimal">
+                        <span class="res-label"><i class="fas fa-calculator"></i> العشري (10)</span>
+                        <div class="res-value" id="resultDecimal">-</div>
+                    </div>
+                    <div class="result-card-modern hex">
+                        <span class="res-label"><i class="fas fa-font"></i> الست عشري (16)</span>
+                        <div class="res-value" id="resultHex">-</div>
+                    </div>
+                </div>
+
+                <div id="universalSteps" class="steps-container" style="background: rgba(0,0,0,0.2); border: none; margin-top: 2rem;"></div>
+            </div>
+        </section>
+
+        <!-- جدول الست عشري -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-table" style="color: #ec4899"></i> جدول تحويل الست عشري (Hexadecimal)</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                النظام الست عشري يستخدم الأحرف A-F لتمثيل القيم 10-15:
+            </p>
+            <div class="table-glass-wrapper">
+                <div class="table-scroll">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>العشري</th>
+                                <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th>
+                                <th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th style="color: var(--text-secondary)">الست عشري</th>
+                                <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
+                                <td>8</td><td>9</td><td style="color:#ec4899;font-weight:700">A</td>
+                                <td style="color:#ec4899;font-weight:700">B</td><td style="color:#ec4899;font-weight:700">C</td>
+                                <td style="color:#ec4899;font-weight:700">D</td><td style="color:#ec4899;font-weight:700">E</td>
+                                <td style="color:#ec4899;font-weight:700">F</td>
+                            </tr>
+                            <tr>
+                                <th style="color: var(--text-secondary)">الثنائي</th>
+                                <td>0000</td><td>0001</td><td>0010</td><td>0011</td><td>0100</td><td>0101</td><td>0110</td><td>0111</td>
+                                <td>1000</td><td>1001</td><td>1010</td><td>1011</td><td>1100</td><td>1101</td><td>1110</td><td>1111</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tip-highlight" style="margin-top: 1.5rem;">
+                <i class="fas fa-lightbulb"></i>
+                <strong>نصيحة:</strong> كل رقم ست عشري = 4 بتات ثنائية. مثال: <code style="background: var(--dark-bg); padding: 0.2rem 0.5rem; border-radius: 4px;">FF = 1111 1111 = 255</code>
+            </div>
+        </section>
+
+        <!-- القسم 2: نظام 1-2-4-8 -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-table" style="color: var(--primary-light)"></i> نظام 1-2-4-8 (قيم الخانات)</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                لفهم الأرقام الثنائية، تذكر هذا التسلسل من اليمين لليسار:
+            </p>
+            
+            <div class="power-table" id="powerTable">
+                <div class="power-cell">
+                    <div class="power-value">128</div>
+                    <div class="power-label">2<sup>7</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">64</div>
+                    <div class="power-label">2<sup>6</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">32</div>
+                    <div class="power-label">2<sup>5</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">16</div>
+                    <div class="power-label">2<sup>4</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">8</div>
+                    <div class="power-label">2<sup>3</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">4</div>
+                    <div class="power-label">2<sup>2</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">2</div>
+                    <div class="power-label">2<sup>1</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+                <div class="power-cell">
+                    <div class="power-value">1</div>
+                    <div class="power-label">2<sup>0</sup></div>
+                    <div class="power-bit">0</div>
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <strong>التسلسل من اليمين:</strong> 1 → 2 → 4 → 8 → 16 → 32 → 64 → 128
+                <br><br>
+                <span style="color: var(--text-muted)">كل قيمة = ضعف القيمة السابقة</span>
+            </div>
+        </section>
+
+        <!-- القسم 3: محول تفاعلي من ثنائي إلى عشري -->
+        <section class="binary-lesson interactive-demo">
+            <h2><i class="fas fa-exchange-alt" style="color: var(--secondary-color)"></i> محول تفاعلي: من ثنائي إلى عشري</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                انقر على البتات لتفعيلها (1) أو إيقافها (0) وشاهد النتيجة!
+            </p>
+
+            <div class="binary-display" id="binaryInput">
+                <div class="binary-bit" data-weight="128" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">128</span>
+                </div>
+                <div class="binary-bit" data-weight="64" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">64</span>
+                </div>
+                <div class="binary-bit" data-weight="32" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">32</span>
+                </div>
+                <div class="binary-bit" data-weight="16" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">16</span>
+                </div>
+                <div class="binary-bit" data-weight="8" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">8</span>
+                </div>
+                <div class="binary-bit" data-weight="4" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">4</span>
+                </div>
+                <div class="binary-bit" data-weight="2" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">2</span>
+                </div>
+                <div class="binary-bit" data-weight="1" onclick="toggleBit(this)">
+                    <span class="bit-value">0</span>
+                    <span class="bit-weight">1</span>
+                </div>
+            </div>
+
+            <div class="arrow-down"><i class="fas fa-arrow-down"></i></div>
+
+            <div id="calculationSteps" class="calculation-steps" style="display: none;"></div>
+
+            <div class="result-display">
+                <div class="result-label">الرقم العشري</div>
+                <div class="result-number" id="decimalResult">0</div>
+                <div class="result-label" id="binaryString">00000000</div>
+            </div>
+        </section>
+
+        <!-- القسم 4: كيفية التحويل من عشري إلى ثنائي -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-calculator" style="color: var(--accent-color)"></i> طريقة التحويل: من عشري إلى ثنائي</h2>
+            
+            <div class="converter-box">
+                <h3 style="text-align: center; margin-bottom: 1.5rem;">أدخل رقمًا عشريًا لتحويله</h3>
+                <div class="converter-input">
+                    <input type="number" id="decimalInput" placeholder="أدخل رقم" min="0" max="255" value="13">
+                    <button class="btn btn-primary" onclick="convertDecimalToBinary()">
+                        <i class="fas fa-sync-alt"></i> حوّل
+                    </button>
+                </div>
+                
+                <div id="conversionSteps"></div>
+            </div>
+        </section>
+
+        <!-- القسم 5: أمثلة محلولة -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-book-open" style="color: var(--primary-light)"></i> أمثلة محلولة خطوة بخطوة</h2>
+            
+            <div class="example-cards">
+                <div class="example-card">
+                    <h4><i class="fas fa-arrow-left"></i> مثال 1: تحويل 5 إلى ثنائي</h4>
+                    <div class="step-box">
+                        <span class="step-number-badge">1</span>
+                        5 ÷ 2 = 2 باقي <span class="remainder">1</span>
+                    </div>
+                    <div class="step-box">
+                        <span class="step-number-badge">2</span>
+                        2 ÷ 2 = 1 باقي <span class="remainder">0</span>
+                    </div>
+                    <div class="step-box">
+                        <span class="step-number-badge">3</span>
+                        1 ÷ 2 = 0 باقي <span class="remainder">1</span>
+                    </div>
+                    <div class="step-box success">
+                        <strong>النتيجة:</strong> نقرأ من الأسفل للأعلى = <strong style="font-size: 1.3rem; color: var(--secondary-color)">101</strong>
+                    </div>
+                    <div class="tip-highlight">
+                        <strong>التحقق:</strong> (1×4) + (0×2) + (1×1) = 4 + 0 + 1 = <strong>5</strong> ✓
+                    </div>
+                </div>
+
+                <div class="example-card">
+                    <h4><i class="fas fa-arrow-left"></i> مثال 2: تحويل 1010 إلى عشري</h4>
+                    <div class="step-box">
+                        <span class="step-number-badge">1</span>
+                        نرتب القيم: 8 | 4 | 2 | 1
+                    </div>
+                    <div class="step-box">
+                        <span class="step-number-badge">2</span>
+                        نضع البتات: 1 | 0 | 1 | 0
+                    </div>
+                    <div class="step-box">
+                        <span class="step-number-badge">3</span>
+                        نحسب: (1×8) + (0×4) + (1×2) + (0×1)
+                    </div>
+                    <div class="step-box success">
+                        <strong>النتيجة:</strong> 8 + 0 + 2 + 0 = <strong style="font-size: 1.3rem; color: var(--secondary-color)">10</strong>
+                    </div>
+                </div>
+
+                <div class="example-card">
+                    <h4><i class="fas fa-arrow-left"></i> مثال 3: تحويل 7 إلى ثنائي</h4>
+                    <div class="step-box warning">
+                        <strong>طريقة سريعة:</strong> 7 = 4 + 2 + 1
+                    </div>
+                    <div class="step-box">
+                        <span class="step-number-badge">1</span>
+                        القيم: 4(1) + 2(1) + 1(1)
+                    </div>
+                    <div class="step-box success">
+                        <strong>النتيجة:</strong> <strong style="font-size: 1.3rem; color: var(--secondary-color)">111</strong>
+                    </div>
+                </div>
+
+                <div class="example-card">
+                    <h4><i class="fas fa-arrow-left"></i> مثال 4: 5 & 3 (Bitwise AND)</h4>
+                    <div class="step-box">
+                        5 = <span style="color: var(--secondary-color)">101</span>
+                    </div>
+                    <div class="step-box">
+                        3 = <span style="color: var(--secondary-color)">011</span>
+                    </div>
+                    <div class="step-box">
+                        <span class="step-number-badge">&</span>
+                        AND كل بت: 1&0=0 | 0&1=0 | 1&1=1
+                    </div>
+                    <div class="step-box success">
+                        <strong>النتيجة:</strong> 001 = <strong style="font-size: 1.3rem; color: var(--secondary-color)">1</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 6: جدول مرجعي -->
+        <section class="binary-lesson">
+            <h2><i class="fas fa-list-ol" style="color: var(--secondary-color)"></i> جدول مرجعي: الأرقام 0-15</h2>
+            <div class="table-glass-wrapper">
+                <div class="table-scroll">
+                    <table class="styled-table" style="max-width: 800px; margin: 0 auto;">
+                        <thead>
+                            <tr>
+                                <th>العشري</th>
+                                <th>الثنائي</th>
+                                <th>8</th>
+                                <th>4</th>
+                                <th>2</th>
+                                <th>1</th>
+                            </tr>
+                        </thead>
+                        <tbody id="referenceTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <div style="text-align:center;margin-top:2rem">
+            <a href="quiz.html" class="btn btn-primary btn-lg"><i class="fas fa-question-circle"></i> اختبر معلوماتك</a>
+            <a href="simulator.html" class="btn btn-secondary btn-lg" style="margin-right: 1rem;"><i class="fas fa-play-circle"></i> جرب المحاكي</a>
+        </div>
+
+        <!-- قسم المتمم الأحادي والثنائي (1's & 2's Complement) -->
+        <section class="section-card" style="margin-top: 3rem;">
+            <h2><i class="fas fa-minus-circle" style="color: var(--danger-color)"></i> المتمم الأحادي والثنائي (1's & 2's Complement)</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">طريقة تمثيل الأعداد السالبة في الحاسوب - مهم جداً في العمليات الحسابية!</p>
+
+            <style>
+                .complement-container { background: var(--dark-surface); border-radius: 20px; padding: 2rem; border: 1px solid var(--glass-border); margin: 1.5rem 0; }
+                .complement-input-row { display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+                .complement-input-row input { width: 200px; padding: 1rem; font-size: 1.2rem; background: var(--dark-bg); border: 2px solid var(--glass-border); border-radius: 12px; color: white; text-align: center; font-family: monospace; }
+                .complement-input-row input:focus { border-color: var(--primary-color); outline: none; }
+                .complement-input-row select { padding: 1rem; font-size: 1rem; background: var(--dark-bg); border: 2px solid var(--glass-border); border-radius: 12px; color: white; }
+                
+                .bits-selector { display: flex; gap: 0.5rem; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
+                .bits-btn { padding: 0.5rem 1rem; background: var(--dark-card); border: 2px solid var(--glass-border); border-radius: 8px; color: white; cursor: pointer; transition: all 0.3s; font-weight: 600; }
+                .bits-btn.active { background: var(--primary-color); border-color: var(--primary-color); }
+                .bits-btn:hover { border-color: var(--primary-color); }
+                
+                .complement-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+                .complement-card { background: var(--glass-bg); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--glass-border); }
+                .complement-card.original { border-top: 4px solid var(--primary-color); }
+                .complement-card.ones { border-top: 4px solid var(--accent-color); }
+                .complement-card.twos { border-top: 4px solid var(--secondary-color); }
+                .complement-card h4 { margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+                .complement-card.original h4 { color: var(--primary-light); }
+                .complement-card.ones h4 { color: var(--accent-color); }
+                .complement-card.twos h4 { color: var(--secondary-color); }
+                
+                .binary-display { font-family: 'Courier New', monospace; font-size: 1.8rem; font-weight: 700; background: var(--dark-bg); padding: 1rem; border-radius: 10px; text-align: center; letter-spacing: 4px; margin-bottom: 1rem; direction: ltr; }
+                .binary-display .bit-0 { color: var(--text-muted); }
+                .binary-display .bit-1 { color: var(--secondary-color); }
+                .binary-display .sign-bit { color: var(--danger-color); }
+                
+                .decimal-value { text-align: center; font-size: 1.2rem; color: var(--text-secondary); }
+                .decimal-value strong { color: var(--primary-light); font-size: 1.5rem; }
+                
+                .steps-container { background: var(--dark-bg); border-radius: 12px; padding: 1.25rem; margin-top: 1.5rem; }
+                .step-row { display: flex; align-items: center; gap: 1rem; padding: 0.75rem; border-bottom: 1px solid var(--glass-border); }
+                .step-row:last-child { border-bottom: none; }
+                .step-num { width: 28px; height: 28px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; flex-shrink: 0; }
+                .step-content { flex: 1; }
+                .step-formula { font-family: monospace; background: var(--dark-card); padding: 0.5rem 1rem; border-radius: 6px; margin-top: 0.5rem; direction: ltr; text-align: center; }
+                
+                .complement-info { background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(16,185,129,0.1)); border-radius: 16px; padding: 1.5rem; margin-top: 2rem; border: 1px solid rgba(99,102,241,0.3); }
+                .complement-info h4 { color: var(--primary-light); margin-bottom: 1rem; }
+                .complement-info ul { color: var(--text-secondary); padding-right: 1.5rem; }
+                .complement-info li { margin-bottom: 0.5rem; }
+                
+                .range-display { display: flex; justify-content: center; gap: 2rem; margin: 1.5rem 0; flex-wrap: wrap; }
+                .range-box { background: var(--dark-card); padding: 1rem 1.5rem; border-radius: 10px; text-align: center; }
+                .range-label { font-size: 0.85rem; color: var(--text-muted); }
+                .range-value { font-size: 1.2rem; font-weight: 700; color: var(--secondary-color); font-family: monospace; }
+            </style>
+
+            <div class="complement-container">
+                <div class="bits-selector">
+                    <span style="color: var(--text-secondary); margin-left: 1rem;">عدد البتات:</span>
+                    <button class="bits-btn" onclick="setBits(4)">4-bit</button>
+                    <button class="bits-btn active" onclick="setBits(8)">8-bit</button>
+                    <button class="bits-btn" onclick="setBits(16)">16-bit</button>
+                </div>
+
+                <div class="range-display">
+                    <div class="range-box">
+                        <div class="range-label">النطاق غير المؤشر (Unsigned)</div>
+                        <div class="range-value" id="unsignedRange">0 إلى 255</div>
+                    </div>
+                    <div class="range-box">
+                        <div class="range-label">النطاق المؤشر (Signed)</div>
+                        <div class="range-value" id="signedRange">-128 إلى 127</div>
+                    </div>
+                </div>
+
+                <div class="complement-input-row">
+                    <input type="number" id="complementInput" placeholder="أدخل رقماً (مثال: 25 أو -25)" value="25" onchange="calculateComplement()">
+                    <button class="btn btn-primary" onclick="calculateComplement()"><i class="fas fa-calculator"></i> احسب</button>
+                </div>
+
+                <div class="complement-results" id="complementResults">
+                    <!-- سيتم ملؤها بـ JavaScript -->
+                </div>
+
+                <div class="steps-container" id="complementSteps">
+                    <!-- خطوات الحساب -->
+                </div>
+            </div>
+
+            <div class="complement-info">
+                <h4><i class="fas fa-lightbulb"></i> لماذا نستخدم المتمم الثنائي؟</h4>
+                <ul>
+                    <li><strong>تمثيل الأعداد السالبة:</strong> الحواسيب لا تفهم إشارة السالب، لذا نستخدم المتمم الثنائي</li>
+                    <li><strong>تبسيط الطرح:</strong> A - B = A + (-B) = A + (2's complement of B)</li>
+                    <li><strong>دائرة واحدة:</strong> نفس دائرة الجمع تُستخدم للجمع والطرح</li>
+                    <li><strong>البت الأعلى (MSB):</strong> يُسمى "بت الإشارة" - 0 = موجب، 1 = سالب</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- قسم المتمم العشري (9's & 10's Complement) -->
+        <section class="section-card" style="margin-top: 2rem;">
+            <h2><i class="fas fa-calculator" style="color: var(--accent-color)"></i> المتمم التاسع والعاشر (9's & 10's Complement)</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">المتمم في النظام العشري - يُستخدم في الآلات الحاسبة القديمة وبعض الأنظمة</p>
+
+            <style>
+                .decimal-complement-container { background: var(--dark-surface); border-radius: 20px; padding: 2rem; border: 1px solid var(--glass-border); margin: 1.5rem 0; }
+                .digit-display { font-family: 'Courier New', monospace; font-size: 2.5rem; font-weight: 700; background: var(--dark-bg); padding: 1.25rem; border-radius: 12px; text-align: center; letter-spacing: 8px; margin: 1rem 0; direction: ltr; }
+                .digit-display .digit { display: inline-block; min-width: 40px; }
+                .digit-display .digit-changed { color: var(--secondary-color); }
+                .complement-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+                .comp-box { background: var(--glass-bg); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--glass-border); text-align: center; }
+                .comp-box.nines { border-top: 4px solid var(--accent-color); }
+                .comp-box.tens { border-top: 4px solid var(--secondary-color); }
+                .comp-box h4 { margin-bottom: 1rem; }
+                .comp-box.nines h4 { color: var(--accent-color); }
+                .comp-box.tens h4 { color: var(--secondary-color); }
+                .comp-formula { background: var(--dark-bg); padding: 1rem; border-radius: 10px; font-family: monospace; font-size: 1.1rem; margin: 0.5rem 0; direction: ltr; }
+                .digit-breakdown { display: flex; justify-content: center; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+                .digit-card { background: var(--dark-card); padding: 0.75rem; border-radius: 8px; text-align: center; min-width: 50px; }
+                .digit-card .original { font-size: 1.2rem; color: var(--text-muted); }
+                .digit-card .arrow { color: var(--primary-light); font-size: 0.8rem; }
+                .digit-card .result { font-size: 1.5rem; font-weight: 700; color: var(--secondary-color); }
+            </style>
+
+            <div class="decimal-complement-container">
+                <div class="complement-input-row">
+                    <input type="text" id="decimalInput" placeholder="أدخل رقماً عشرياً (مثال: 3456)" value="3456" style="width: 200px; padding: 1rem; font-size: 1.2rem; background: var(--dark-bg); border: 2px solid var(--glass-border); border-radius: 12px; color: white; text-align: center; font-family: monospace;">
+                    <button class="btn btn-primary" onclick="calculateDecimalComplement()"><i class="fas fa-calculator"></i> احسب</button>
+                </div>
+
+                <div class="complement-comparison" id="decimalResults">
+                    <!-- سيتم ملؤها -->
+                </div>
+
+                <div class="steps-container" id="decimalSteps">
+                    <!-- خطوات الحساب -->
+                </div>
+            </div>
+
+            <div class="complement-info" style="background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(239,68,68,0.1)); border-color: rgba(245,158,11,0.3);">
+                <h4><i class="fas fa-info-circle" style="color: var(--accent-color);"></i> الفرق بين المتممات</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                    <div>
+                        <strong style="color: var(--primary-light);">النظام الثنائي (Base 2)</strong>
+                        <ul style="color: var(--text-secondary); margin-top: 0.5rem;">
+                            <li>1's Complement = قلب البتات</li>
+                            <li>2's Complement = 1's + 1</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong style="color: var(--accent-color);">النظام العشري (Base 10)</strong>
+                        <ul style="color: var(--text-secondary); margin-top: 0.5rem;">
+                            <li>9's Complement = 9 - كل رقم</li>
+                            <li>10's Complement = 9's + 1</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong style="color: var(--secondary-color);">القاعدة العامة (Base r)</strong>
+                        <ul style="color: var(--text-secondary); margin-top: 0.5rem;">
+                            <li>(r-1)'s Complement = التكميل الأقل</li>
+                            <li>r's Complement = (r-1)'s + 1</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>, with support from Artificial Intelligence, Group 5, Information Technology Department, Level One.
+        </p>
+    </footer>
+
+    <script>
+        // تفعيل/إيقاف البت
+        function toggleBit(element) {
+            element.classList.toggle('on');
+            const bitValue = element.querySelector('.bit-value');
+            bitValue.textContent = element.classList.contains('on') ? '1' : '0';
+            calculateResult();
+        }
+
+        // حساب النتيجة مع الخطوات
+        function calculateResult() {
+            const bits = document.querySelectorAll('#binaryInput .binary-bit');
+            let sum = 0;
+            let binaryStr = '';
+            let steps = [];
+            let activeValues = [];
+
+            bits.forEach(bit => {
+                const weight = parseInt(bit.dataset.weight);
+                const isOn = bit.classList.contains('on');
+                const value = isOn ? 1 : 0;
+                binaryStr += value;
+                
+                if (isOn) {
+                    sum += weight;
+                    activeValues.push(weight);
+                    steps.push(`<span style="color: var(--secondary-color)">${weight}</span>`);
+                }
+            });
+
+            document.getElementById('decimalResult').textContent = sum;
+            document.getElementById('binaryString').textContent = binaryStr;
+
+            // عرض الخطوات
+            const stepsDiv = document.getElementById('calculationSteps');
+            if (activeValues.length > 0) {
+                stepsDiv.style.display = 'block';
+                let stepsHtml = '<div style="text-align: center; margin-bottom: 1rem; color: var(--text-secondary);">خطوات الحساب:</div>';
+                
+                // خطوة 1: القيم المفعلة
+                stepsHtml += '<div class="calc-line"><strong style="color: var(--primary-light)">القيم المفعلة (1):</strong></div>';
+                stepsHtml += '<div class="calc-line">' + activeValues.join(' + ') + '</div>';
+                
+                // خطوة 2: الجمع
+                stepsHtml += '<div class="calc-line highlight"><strong style="color: var(--secondary-color)">المجموع = ' + sum + '</strong></div>';
+                
+                stepsDiv.innerHTML = stepsHtml;
+            } else {
+                stepsDiv.style.display = 'none';
+            }
+
+            // تحديث جدول القوى
+            updatePowerTable(binaryStr);
+        }
+
+        // تحديث جدول القوى
+        function updatePowerTable(binaryStr) {
+            const cells = document.querySelectorAll('#powerTable .power-cell');
+            cells.forEach((cell, index) => {
+                const bit = binaryStr[index] === '1';
+                cell.classList.toggle('active', bit);
+                cell.querySelector('.power-bit').textContent = bit ? '1' : '0';
+            });
+        }
+
+        // تحويل عشري إلى ثنائي مع الخطوات
+        function convertDecimalToBinary() {
+            const input = document.getElementById('decimalInput');
+            let num = parseInt(input.value) || 0;
+            if (num < 0) num = 0;
+            if (num > 255) num = 255;
+            input.value = num;
+
+            const originalNum = num;
+            let steps = [];
+            let remainders = [];
+
+            if (num === 0) {
+                remainders.push(0);
+            } else {
+                while (num > 0) {
+                    const remainder = num % 2;
+                    const quotient = Math.floor(num / 2);
+                    steps.push({ num, quotient, remainder });
+                    remainders.push(remainder);
+                    num = quotient;
+                }
+            }
+
+            const binary = remainders.reverse().join('');
+
+            // بناء HTML للخطوات
+            let html = '<div class="step-box warning">';
+            html += '<h4><i class="fas fa-divide"></i> الطريقة: القسمة المتكررة على 2</h4>';
+            html += '</div>';
+
+            html += '<table class="division-table">';
+            html += '<thead><tr><th>الرقم</th><th>÷ 2</th><th>الناتج</th><th>الباقي</th></tr></thead>';
+            html += '<tbody>';
+
+            steps.forEach((step, index) => {
+                html += '<tr>';
+                html += `<td>${step.num}</td>`;
+                html += '<td>÷ 2</td>';
+                html += `<td>${step.quotient}</td>`;
+                html += `<td class="remainder">${step.remainder}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+
+            // النتيجة
+            html += '<div class="step-box success" style="margin-top: 1.5rem;">';
+            html += '<h4><i class="fas fa-arrow-up"></i> نقرأ الباقي من الأسفل للأعلى:</h4>';
+            html += `<div style="font-size: 1.5rem; text-align: center; margin-top: 1rem;">`;
+            html += `<span style="color: var(--text-muted)">${originalNum}</span>`;
+            html += ` = `;
+            html += `<span style="color: var(--secondary-color); font-weight: 800;">${binary}</span>`;
+            html += `<sub style="color: var(--text-muted); font-size: 0.7rem;">(2)</sub>`;
+            html += '</div></div>';
+
+            // التحقق
+            html += '<div class="step-box" style="margin-top: 1rem;">';
+            html += '<h4><i class="fas fa-check-circle" style="color: var(--secondary-color)"></i> التحقق من الإجابة:</h4>';
+            
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            const paddedBinary = binary.padStart(8, '0');
+            let verifyParts = [];
+            let verifySum = 0;
+            
+            for (let i = 0; i < 8; i++) {
+                if (paddedBinary[i] === '1') {
+                    verifyParts.push(`(1×${weights[i]})`);
+                    verifySum += weights[i];
+                }
+            }
+            
+            if (verifyParts.length === 0) verifyParts.push('0');
+            
+            html += `<div style="direction: ltr; text-align: center; margin-top: 0.5rem;">`;
+            html += `${verifyParts.join(' + ')} = <strong style="color: var(--secondary-color)">${verifySum}</strong> ✓`;
+            html += '</div></div>';
+
+            document.getElementById('conversionSteps').innerHTML = html;
+
+            // تحديث المحول التفاعلي
+            updateInteractiveConverter(paddedBinary);
+        }
+
+        // تحديث المحول التفاعلي
+        function updateInteractiveConverter(binaryStr) {
+            const bits = document.querySelectorAll('#binaryInput .binary-bit');
+            bits.forEach((bit, index) => {
+                const isOn = binaryStr[index] === '1';
+                bit.classList.toggle('on', isOn);
+                bit.querySelector('.bit-value').textContent = isOn ? '1' : '0';
+            });
+            calculateResult();
+        }
+
+        // إنشاء جدول مرجعي
+        function createReferenceTable() {
+            const tbody = document.getElementById('referenceTable');
+            let html = '';
+            for (let i = 0; i <= 15; i++) {
+                const binary = i.toString(2).padStart(4, '0');
+                html += '<tr>';
+                html += `<td style="font-weight: 700; color: var(--primary-light)">${i}</td>`;
+                html += `<td style="font-family: 'Courier New', monospace; font-weight: 700; color: var(--secondary-color)">${binary}</td>`;
+                for (let b = 0; b < 4; b++) {
+                    const bit = binary[b];
+                    const color = bit === '1' ? 'var(--secondary-color)' : 'var(--text-muted)';
+                    html += `<td style="color: ${color}; font-weight: 700">${bit}</td>`;
+                }
+                html += '</tr>';
+            }
+            tbody.innerHTML = html;
+        }
+
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            createReferenceTable();
+            convertDecimalToBinary();
+            universalConvert();
+        });
+
+        // ======== المحول الشامل ========
+        const baseNames = {
+            2: { ar: 'الثنائي', en: 'Binary', color: '#10b981' },
+            8: { ar: 'الثماني', en: 'Octal', color: '#f59e0b' },
+            10: { ar: 'العشري', en: 'Decimal', color: '#6366f1' },
+            16: { ar: 'الست عشري', en: 'Hex', color: '#ec4899' }
+        };
+
+        function universalConvert() {
+            const input = document.getElementById('universalInput').value.trim().toUpperCase();
+            const fromBase = parseInt(document.getElementById('fromBase').value);
+            
+            // التحقق من صحة الإدخال
+            if (!isValidInput(input, fromBase)) {
+                showError();
+                return;
+            }
+
+            // تحويل إلى عشري أولاً
+            const decimal = parseInt(input, fromBase);
+            
+            if (isNaN(decimal) || decimal < 0) {
+                showError();
+                return;
+            }
+
+            // تحويل إلى جميع الأنظمة
+            const binary = decimal.toString(2);
+            const octal = decimal.toString(8);
+            const hex = decimal.toString(16).toUpperCase();
+
+            // عرض النتائج
+            document.getElementById('resultBinary').textContent = binary;
+            document.getElementById('resultOctal').textContent = octal;
+            document.getElementById('resultDecimal').textContent = decimal;
+            document.getElementById('resultHex').textContent = hex;
+
+            // عرض الخطوات التفصيلية
+            showConversionSteps(input, fromBase, decimal, binary, octal, hex);
+        }
+
+        function isValidInput(input, base) {
+            if (!input) return false;
+            const patterns = {
+                2: /^[01]+$/,
+                8: /^[0-7]+$/,
+                10: /^[0-9]+$/,
+                16: /^[0-9A-F]+$/i
+            };
+            return patterns[base].test(input);
+        }
+
+        function showError() {
+            document.getElementById('resultBinary').textContent = 'خطأ';
+            document.getElementById('resultOctal').textContent = 'خطأ';
+            document.getElementById('resultDecimal').textContent = 'خطأ';
+            document.getElementById('resultHex').textContent = 'خطأ';
+            document.getElementById('universalSteps').innerHTML = '<div class="step-detail" style="border-right-color: #ef4444;"><i class="fas fa-exclamation-triangle" style="color: #ef4444"></i> الرقم المدخل غير صالح للنظام المحدد!</div>';
+        }
+
+        function showConversionSteps(input, fromBase, decimal, binary, octal, hex) {
+            let html = '';
+            
+            // عنوان
+            html += `<div class="steps-title"><i class="fas fa-list-ol"></i> خطوات التحويل من ${baseNames[fromBase].ar} (${fromBase})</div>`;
+
+            // الخطوة 1: التحويل إلى عشري
+            if (fromBase !== 10) {
+                html += `<div class="step-detail method">`;
+                html += `<strong><i class="fas fa-arrow-down" style="color: ${baseNames[10].color}"></i> الخطوة 1: التحويل إلى العشري</strong>`;
+                html += `<div style="margin-top: 0.8rem; direction: ltr; text-align: left;">`;
+                html += generateToDecimalSteps(input, fromBase);
+                html += `</div></div>`;
+            } else {
+                html += `<div class="step-detail"><i class="fas fa-check-circle" style="color: var(--secondary-color)"></i> الرقم المدخل عشري بالفعل: <strong>${decimal}</strong></div>`;
+            }
+
+            // الخطوة 2: التحويل إلى الأنظمة الأخرى
+            html += `<div class="step-detail method">`;
+            html += `<strong><i class="fas fa-arrows-alt" style="color: var(--primary-light)"></i> الخطوة 2: التحويل من العشري إلى الأنظمة الأخرى</strong>`;
+            html += `</div>`;
+
+            // التحويل إلى ثنائي
+            if (fromBase !== 2) {
+                html += generateFromDecimalSteps(decimal, 2, binary);
+            }
+
+            // التحويل إلى ثماني
+            if (fromBase !== 8) {
+                html += generateFromDecimalSteps(decimal, 8, octal);
+            }
+
+            // التحويل إلى ست عشري
+            if (fromBase !== 16) {
+                html += generateFromDecimalSteps(decimal, 16, hex);
+            }
+
+            // ملخص النتائج
+            html += `<div class="step-detail result">`;
+            html += `<strong><i class="fas fa-check-double"></i> ملخص النتائج:</strong>`;
+            html += `<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.8rem;">`;
+            html += `<div><span style="color: ${baseNames[2].color}">● الثنائي:</span> <code>${binary}</code></div>`;
+            html += `<div><span style="color: ${baseNames[8].color}">● الثماني:</span> <code>${octal}</code></div>`;
+            html += `<div><span style="color: ${baseNames[10].color}">● العشري:</span> <code>${decimal}</code></div>`;
+            html += `<div><span style="color: ${baseNames[16].color}">● الست عشري:</span> <code>${hex}</code></div>`;
+            html += `</div></div>`;
+
+            document.getElementById('universalSteps').innerHTML = html;
+        }
+
+        function generateToDecimalSteps(input, fromBase) {
+            let html = '';
+            const digits = input.split('').reverse();
+            let parts = [];
+            let sum = 0;
+
+            digits.forEach((digit, index) => {
+                let digitValue = parseInt(digit, fromBase);
+                let positionValue = Math.pow(fromBase, index);
+                let contribution = digitValue * positionValue;
+                sum += contribution;
+                parts.unshift(`(${digit} × ${fromBase}<sup>${index}</sup>)`);
+            });
+
+            html += `<div style="font-family: 'Courier New', monospace; padding: 0.5rem; background: var(--dark-bg); border-radius: 8px;">`;
+            html += `${input}<sub>(${fromBase})</sub> = `;
+            html += parts.join(' + ');
+            html += `</div>`;
+
+            // الحساب التفصيلي
+            html += `<div style="margin-top: 0.5rem; padding: 0.5rem; background: var(--dark-bg); border-radius: 8px;">`;
+            let calcParts = [];
+            digits.reverse().forEach((digit, index) => {
+                let digitValue = parseInt(digit, fromBase);
+                let positionValue = Math.pow(fromBase, digits.length - 1 - index);
+                let contribution = digitValue * positionValue;
+                calcParts.push(`${digitValue}×${positionValue}`);
+            });
+            html += calcParts.join(' + ');
+            html += ` = <strong style="color: ${baseNames[10].color}">${sum}</strong><sub>(10)</sub>`;
+            html += `</div>`;
+
+            return html;
+        }
+
+        function generateFromDecimalSteps(decimal, toBase, result) {
+            let html = `<div class="step-detail">`;
+            html += `<strong style="color: ${baseNames[toBase].color}"><i class="fas fa-arrow-left"></i> التحويل إلى ${baseNames[toBase].ar} (÷${toBase})</strong>`;
+            
+            if (decimal === 0) {
+                html += `<div style="margin-top: 0.5rem;">0 = <strong style="color: ${baseNames[toBase].color}">0</strong><sub>(${toBase})</sub></div>`;
+                html += `</div>`;
+                return html;
+            }
+
+            html += `<div style="margin-top: 0.8rem; direction: ltr;">`;
+            html += `<table style="width: 100%; max-width: 350px; border-collapse: collapse; font-family: 'Courier New', monospace; font-size: 0.9rem;">`;
+            html += `<tr style="background: ${baseNames[toBase].color}; color: white;"><th style="padding: 0.4rem;">الرقم</th><th>÷ ${toBase}</th><th>الناتج</th><th>الباقي</th></tr>`;
+
+            let num = decimal;
+            let remainders = [];
+            while (num > 0) {
+                let remainder = num % toBase;
+                let quotient = Math.floor(num / toBase);
+                let remainderDisplay = toBase === 16 && remainder >= 10 ? String.fromCharCode(55 + remainder) : remainder;
+                remainders.push(remainderDisplay);
+                html += `<tr style="background: rgba(255,255,255,0.05);"><td style="padding: 0.4rem; border: 1px solid var(--glass-border);">${num}</td><td style="border: 1px solid var(--glass-border);">÷ ${toBase}</td><td style="border: 1px solid var(--glass-border);">${quotient}</td><td style="border: 1px solid var(--glass-border); color: ${baseNames[toBase].color}; font-weight: 700;">${remainderDisplay}</td></tr>`;
+                num = quotient;
+            }
+
+            html += `</table>`;
+            html += `</div>`;
+
+            html += `<div style="margin-top: 0.8rem; padding: 0.5rem; background: var(--dark-bg); border-radius: 8px; text-align: center;">`;
+            html += `نقرأ الباقي من الأسفل للأعلى: <strong style="color: ${baseNames[toBase].color}; font-size: 1.2rem;">${result}</strong><sub>(${toBase})</sub>`;
+            html += `</div>`;
+
+            html += `</div>`;
+            return html;
+        }
+
+        // تشغيل المحول عند الضغط على Enter
+        document.getElementById('universalInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') universalConvert();
+        });
+
+        // =====================================
+        // المتمم الأحادي والثنائي (1's & 2's Complement)
+        // =====================================
+        let currentBits = 8;
+
+        function setBits(bits) {
+            currentBits = bits;
+            document.querySelectorAll('.bits-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // تحديث النطاقات
+            const maxUnsigned = Math.pow(2, bits) - 1;
+            const maxSigned = Math.pow(2, bits - 1) - 1;
+            const minSigned = -Math.pow(2, bits - 1);
+            
+            document.getElementById('unsignedRange').textContent = `0 إلى ${maxUnsigned}`;
+            document.getElementById('signedRange').textContent = `${minSigned} إلى ${maxSigned}`;
+            
+            calculateComplement();
+        }
+
+        function calculateComplement() {
+            const input = parseInt(document.getElementById('complementInput').value) || 0;
+            const bits = currentBits;
+            const maxPositive = Math.pow(2, bits - 1) - 1;
+            const minNegative = -Math.pow(2, bits - 1);
+            
+            // التحقق من النطاق
+            if (input > maxPositive || input < minNegative) {
+                document.getElementById('complementResults').innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; color: var(--danger-color); padding: 2rem;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                        الرقم خارج النطاق! للـ ${bits}-bit، النطاق هو: ${minNegative} إلى ${maxPositive}
+                    </div>
+                `;
+                document.getElementById('complementSteps').innerHTML = '';
+                return;
+            }
+
+            let binary, ones, twos;
+            let steps = [];
+            const isNegative = input < 0;
+            const absValue = Math.abs(input);
+
+            if (isNegative) {
+                // للأعداد السالبة - حساب المتمم الثنائي
+                binary = absValue.toString(2).padStart(bits, '0');
+                ones = binary.split('').map(b => b === '0' ? '1' : '0').join('');
+                
+                // حساب المتمم الثنائي (إضافة 1)
+                let carry = 1;
+                let twosArr = ones.split('').reverse();
+                for (let i = 0; i < twosArr.length; i++) {
+                    let sum = parseInt(twosArr[i]) + carry;
+                    twosArr[i] = (sum % 2).toString();
+                    carry = Math.floor(sum / 2);
+                }
+                twos = twosArr.reverse().join('');
+                
+                steps = [
+                    { title: 'الرقم العشري', content: input, formula: `|${input}| = ${absValue}` },
+                    { title: 'القيمة المطلقة بالثنائي', content: `تحويل ${absValue} إلى ثنائي`, formula: binary },
+                    { title: 'المتمم الأحادي (1\'s)', content: 'قلب كل البتات: 0←1، 1←0', formula: `${binary} → ${ones}` },
+                    { title: 'المتمم الثنائي (2\'s)', content: 'إضافة 1 للمتمم الأحادي', formula: `${ones} + 1 = ${twos}` },
+                    { title: 'النتيجة', content: `تمثيل ${input} في ${bits}-bit`, formula: `${twos} = ${input}` }
+                ];
+            } else {
+                // للأعداد الموجبة
+                binary = input.toString(2).padStart(bits, '0');
+                ones = binary.split('').map(b => b === '0' ? '1' : '0').join('');
+                
+                let carry = 1;
+                let twosArr = ones.split('').reverse();
+                for (let i = 0; i < twosArr.length; i++) {
+                    let sum = parseInt(twosArr[i]) + carry;
+                    twosArr[i] = (sum % 2).toString();
+                    carry = Math.floor(sum / 2);
+                }
+                twos = twosArr.reverse().join('');
+                
+                // حساب القيمة السالبة المكافئة
+                const negativeValue = -Math.pow(2, bits) + parseInt(twos, 2);
+                
+                steps = [
+                    { title: 'الرقم العشري', content: input, formula: `${input} (موجب)` },
+                    { title: 'التمثيل الثنائي', content: `تحويل ${input} إلى ${bits}-bit`, formula: binary },
+                    { title: 'المتمم الأحادي (1\'s)', content: 'قلب كل البتات', formula: ones },
+                    { title: 'المتمم الثنائي (2\'s)', content: '1\'s + 1', formula: `${twos} = ${negativeValue}` }
+                ];
+            }
+
+            // عرض النتائج
+            const displayBinary = isNegative ? twos : binary;
+            const signBitHtml = colorBinary(displayBinary, true);
+            const onesHtml = colorBinary(ones, false);
+            const twosHtml = colorBinary(twos, true);
+
+            document.getElementById('complementResults').innerHTML = `
+                <div class="complement-card original">
+                    <h4><i class="fas fa-hashtag"></i> التمثيل الأصلي</h4>
+                    <div class="binary-display">${colorBinary(isNegative ? absValue.toString(2).padStart(bits, '0') : binary, false)}</div>
+                    <div class="decimal-value">= <strong>${isNegative ? absValue : input}</strong> (القيمة المطلقة)</div>
+                </div>
+                
+                <div class="complement-card ones">
+                    <h4><i class="fas fa-sync-alt"></i> المتمم الأحادي (1's)</h4>
+                    <div class="binary-display">${onesHtml}</div>
+                    <div class="decimal-value">= قلب كل البتات</div>
+                </div>
+                
+                <div class="complement-card twos">
+                    <h4><i class="fas fa-plus-circle"></i> المتمم الثنائي (2's)</h4>
+                    <div class="binary-display">${twosHtml}</div>
+                    <div class="decimal-value">= <strong>${isNegative ? input : (-Math.pow(2, bits) + parseInt(twos, 2))}</strong> (القيمة المؤشرة)</div>
+                </div>
+            `;
+
+            // عرض الخطوات
+            document.getElementById('complementSteps').innerHTML = `
+                <h4 style="margin-bottom: 1rem; color: var(--primary-light);"><i class="fas fa-list-ol"></i> خطوات الحساب:</h4>
+                ${steps.map((step, i) => `
+                    <div class="step-row">
+                        <div class="step-num">${i + 1}</div>
+                        <div class="step-content">
+                            <strong>${step.title}:</strong> ${step.content}
+                            <div class="step-formula">${step.formula}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+
+            if (window.SoundManager) SoundManager.play('success');
+            if (window.AchievementManager) AchievementManager.trackConversion();
+        }
+
+        function colorBinary(binary, showSignBit) {
+            return binary.split('').map((bit, i) => {
+                if (showSignBit && i === 0) {
+                    return `<span class="sign-bit">${bit}</span>`;
+                }
+                return `<span class="bit-${bit}">${bit}</span>`;
+            }).join('');
+        }
+
+        // تحميل المتمم عند بدء الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateComplement();
+            calculateDecimalComplement();
+        });
+
+        // =====================================
+        // المتمم التاسع والعاشر (9's & 10's Complement)
+        // =====================================
+        function calculateDecimalComplement() {
+            const input = document.getElementById('decimalInput').value.replace(/\D/g, '');
+            
+            if (!input || input.length === 0) {
+                document.getElementById('decimalResults').innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 2rem;">
+                        أدخل رقماً عشرياً صحيحاً
+                    </div>
+                `;
+                return;
+            }
+
+            const digits = input.split('').map(Number);
+            const numDigits = digits.length;
+            
+            // حساب المتمم التاسع (9's Complement)
+            // كل رقم يُستبدل بـ (9 - الرقم)
+            const ninesCompDigits = digits.map(d => 9 - d);
+            const ninesComplement = ninesCompDigits.join('');
+            
+            // حساب المتمم العاشر (10's Complement)
+            // = 9's Complement + 1
+            let tensComplement = (BigInt(ninesComplement) + BigInt(1)).toString();
+            // إضافة أصفار بادئة إذا لزم الأمر
+            tensComplement = tensComplement.padStart(numDigits, '0');
+            
+            // إنشاء عرض توضيحي للأرقام
+            const digitBreakdownNines = digits.map((d, i) => `
+                <div class="digit-card">
+                    <div class="original">${d}</div>
+                    <div class="arrow">9 - ${d} =</div>
+                    <div class="result">${ninesCompDigits[i]}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('decimalResults').innerHTML = `
+                <div class="comp-box nines">
+                    <h4><i class="fas fa-minus-circle"></i> المتمم التاسع (9's Complement)</h4>
+                    <div class="digit-display">${ninesComplement.split('').map(d => `<span class="digit digit-changed">${d}</span>`).join('')}</div>
+                    <div class="comp-formula">9's = 10<sup>n</sup> - 1 - N = ${Math.pow(10, numDigits)} - 1 - ${input}</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">كل رقم نطرحه من 9</p>
+                </div>
+                
+                <div class="comp-box tens">
+                    <h4><i class="fas fa-plus-circle"></i> المتمم العاشر (10's Complement)</h4>
+                    <div class="digit-display">${tensComplement.split('').map(d => `<span class="digit digit-changed">${d}</span>`).join('')}</div>
+                    <div class="comp-formula">10's = 9's + 1 = ${ninesComplement} + 1 = ${tensComplement}</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">أو 10<sup>n</sup> - N = ${Math.pow(10, numDigits)} - ${input}</p>
+                </div>
+            `;
+
+            document.getElementById('decimalSteps').innerHTML = `
+                <h4 style="margin-bottom: 1rem; color: var(--accent-color);"><i class="fas fa-list-ol"></i> خطوات حساب المتمم التاسع:</h4>
+                <div class="step-row">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <strong>الرقم الأصلي:</strong> ${input} (عدد الخانات n = ${numDigits})
+                    </div>
+                </div>
+                <div class="step-row">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <strong>طرح كل رقم من 9:</strong>
+                        <div class="digit-breakdown">${digitBreakdownNines}</div>
+                    </div>
+                </div>
+                <div class="step-row">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <strong>المتمم التاسع:</strong>
+                        <div class="step-formula">${ninesComplement}</div>
+                    </div>
+                </div>
+                <div class="step-row" style="background: rgba(16,185,129,0.1);">
+                    <div class="step-num" style="background: var(--secondary-color);">4</div>
+                    <div class="step-content">
+                        <strong>المتمم العاشر = المتمم التاسع + 1:</strong>
+                        <div class="step-formula">${ninesComplement} + 1 = <span style="color: var(--secondary-color); font-weight: 700;">${tensComplement}</span></div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding: 1rem; background: var(--glass-bg); border-radius: 10px;">
+                    <h5 style="color: var(--primary-light); margin-bottom: 0.5rem;"><i class="fas fa-check-circle"></i> التحقق:</h5>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        ${input} + ${tensComplement} = ${(BigInt(input) + BigInt(tensComplement)).toString()}
+                        <br>
+                        <small>الناتج يساوي 10<sup>${numDigits}</sup> = ${Math.pow(10, numDigits)} ✓</small>
+                    </p>
+                </div>
+            `;
+
+            if (window.SoundManager) SoundManager.play('success');
+        }
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+

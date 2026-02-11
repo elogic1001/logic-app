@@ -1,0 +1,503 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="الجامع الكامل Full Adder - تعلم كيفية بناء دائرة جمع كاملة باستخدام البوابات المنطقية">
+    <title>الجامع الكامل (Full Adder) - البوابات المنطقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .adder-container { background: var(--dark-surface); border-radius: 24px; padding: 2rem; border: 1px solid var(--glass-border); margin: 2rem 0; }
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0; }
+        @media (max-width: 768px) { .comparison-grid { grid-template-columns: 1fr; } }
+        
+        .adder-card { background: var(--glass-bg); border-radius: 20px; padding: 1.5rem; border: 1px solid var(--glass-border); }
+        .adder-card.half { border-top: 4px solid var(--primary-color); }
+        .adder-card.full { border-top: 4px solid var(--secondary-color); }
+        .adder-card h3 { margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .adder-card.half h3 { color: var(--primary-light); }
+        .adder-card.full h3 { color: var(--secondary-color); }
+        
+        .formula-display { background: var(--dark-bg); padding: 1.5rem; border-radius: 12px; font-family: 'Courier New', monospace; font-size: 1.2rem; margin: 1rem 0; direction: ltr; text-align: center; }
+        .formula-display .sum { color: var(--secondary-color); }
+        .formula-display .carry { color: var(--accent-color); }
+        
+        .interactive-adder { background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(99,102,241,0.1)); border-radius: 20px; padding: 2rem; border: 2px solid var(--secondary-color); margin: 2rem 0; }
+        
+        .input-row { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+        .input-box { text-align: center; }
+        .input-box label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-secondary); }
+        
+        .bit-toggle { width: 80px; height: 80px; border-radius: 16px; border: 3px solid var(--glass-border); background: var(--dark-surface); color: var(--text-primary); font-size: 2.5rem; font-weight: 800; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .bit-toggle:hover { border-color: var(--primary-color); }
+        .bit-toggle.active { background: var(--secondary-color); border-color: var(--secondary-color); }
+        .bit-toggle.carry-in { background: var(--accent-color); border-color: var(--accent-color); }
+        .bit-toggle.carry-in:not(.active) { background: var(--dark-surface); }
+        
+        .circuit-diagram { background: var(--dark-bg); border-radius: 16px; padding: 2rem; margin: 1.5rem 0; position: relative; min-height: 300px; }
+        
+        .gate-box { display: inline-flex; align-items: center; justify-content: center; padding: 0.75rem 1.5rem; background: var(--primary-color); border-radius: 10px; font-weight: 700; margin: 0.5rem; }
+        .gate-box.xor { background: var(--secondary-color); }
+        .gate-box.and { background: var(--primary-color); }
+        .gate-box.or { background: var(--accent-color); }
+        
+        .output-display { display: flex; justify-content: center; gap: 3rem; margin-top: 2rem; flex-wrap: wrap; }
+        .output-box { text-align: center; padding: 1.5rem 2rem; background: var(--dark-surface); border-radius: 16px; border: 2px solid var(--glass-border); min-width: 150px; }
+        .output-box.sum { border-color: var(--secondary-color); }
+        .output-box.carry { border-color: var(--accent-color); }
+        .output-label { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .output-value { font-size: 3rem; font-weight: 800; }
+        .output-box.sum .output-value { color: var(--secondary-color); }
+        .output-box.carry .output-value { color: var(--accent-color); }
+        
+        .truth-table-container { overflow-x: auto; margin: 2rem 0; }
+        .full-adder-table { width: 100%; border-collapse: collapse; }
+        .full-adder-table th, .full-adder-table td { padding: 1rem; text-align: center; border: 1px solid var(--glass-border); }
+        .full-adder-table th { background: var(--primary-color); font-weight: 700; }
+        .full-adder-table th.output { background: var(--secondary-color); }
+        .full-adder-table tr:nth-child(even) { background: rgba(99,102,241,0.1); }
+        .full-adder-table tr.highlight { background: rgba(16,185,129,0.2); }
+        .full-adder-table .val-1 { color: var(--secondary-color); font-weight: 700; }
+        .full-adder-table .val-0 { color: var(--text-muted); }
+        
+        .step-section { background: var(--glass-bg); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; border-right: 4px solid var(--primary-color); }
+        .step-section.xor-step { border-right-color: var(--secondary-color); }
+        .step-section.and-step { border-right-color: var(--primary-color); }
+        .step-section.or-step { border-right-color: var(--accent-color); }
+        
+        .binary-addition { font-family: 'Courier New', monospace; font-size: 1.5rem; background: var(--dark-bg); padding: 1.5rem 2rem; border-radius: 12px; text-align: center; direction: ltr; margin: 1rem 0; }
+        .binary-addition .carry-row { color: var(--accent-color); font-size: 1rem; }
+        .binary-addition .result-row { border-top: 2px solid var(--text-muted); padding-top: 0.5rem; color: var(--secondary-color); }
+        
+        .cascade-demo { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+        .fa-block { background: var(--dark-surface); border: 2px solid var(--glass-border); border-radius: 12px; padding: 1rem; text-align: center; min-width: 100px; }
+        .fa-block h4 { font-size: 0.85rem; color: var(--primary-light); margin-bottom: 0.5rem; }
+        .fa-block .bits { font-family: monospace; font-size: 1.2rem; }
+        .cascade-arrow { display: flex; align-items: center; font-size: 1.5rem; color: var(--accent-color); }
+        
+        .applications-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .app-card { background: var(--dark-surface); border-radius: 16px; padding: 1.5rem; text-align: center; border: 1px solid var(--glass-border); transition: all 0.3s; }
+        .app-card:hover { transform: translateY(-5px); border-color: var(--primary-color); }
+        .app-card i { font-size: 2.5rem; margin-bottom: 1rem; }
+        .app-card h4 { margin-bottom: 0.5rem; }
+        .app-card p { color: var(--text-muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="intro.html"><i class="fas fa-book-reader"></i> المقدمة</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="quiz.html"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="glossary.html"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="fulladder.html" class="active"><i class="fas fa-plus-circle"></i> Full Adder</a></li>
+                <li><a href="project.html"><i class="fas fa-flask"></i> المشروع</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="section-header" style="margin-top: 2rem;">
+            <h1 class="text-gradient"><i class="fas fa-plus-circle"></i> الجامع الكامل (Full Adder)</h1>
+            <p>تعلم كيفية بناء دائرة تجمع بتين مع إدخال الحمل (Carry In)</p>
+        </section>
+
+        <!-- مقارنة بين Half Adder و Full Adder -->
+        <section class="comparison-grid">
+            <div class="adder-card half">
+                <h3><i class="fas fa-divide"></i> الجامع النصفي (Half Adder)</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">يجمع <strong>بتين فقط</strong> بدون إدخال حمل سابق</p>
+                <div class="formula-display">
+                    <span class="sum">Sum = A ⊕ B</span><br>
+                    <span class="carry">Carry = A · B</span>
+                </div>
+                <ul style="color: var(--text-muted); font-size: 0.9rem;">
+                    <li>مدخلين: A, B</li>
+                    <li>مخرجين: Sum, Carry</li>
+                    <li>يستخدم: XOR + AND</li>
+                </ul>
+            </div>
+            
+            <div class="adder-card full">
+                <h3><i class="fas fa-plus-circle"></i> الجامع الكامل (Full Adder)</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">يجمع <strong>بتين + حمل سابق</strong> (Carry In)</p>
+                <div class="formula-display">
+                    <span class="sum">Sum = A ⊕ B ⊕ Cin</span><br>
+                    <span class="carry">Cout = (A · B) + (Cin · (A ⊕ B))</span>
+                </div>
+                <ul style="color: var(--text-muted); font-size: 0.9rem;">
+                    <li>3 مدخلات: A, B, Cin</li>
+                    <li>مخرجين: Sum, Cout</li>
+                    <li>يستخدم: 2 XOR + 2 AND + OR</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- المحاكي التفاعلي -->
+        <section class="interactive-adder">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;"><i class="fas fa-play-circle" style="color: var(--secondary-color)"></i> المحاكي التفاعلي</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">انقر على البتات لتغيير قيمتها وشاهد النتيجة!</p>
+            
+            <div class="input-row">
+                <div class="input-box">
+                    <label>A (البت الأول)</label>
+                    <button class="bit-toggle" id="inputA" onclick="toggleBit('A')">0</button>
+                </div>
+                <div class="input-box">
+                    <label>B (البت الثاني)</label>
+                    <button class="bit-toggle" id="inputB" onclick="toggleBit('B')">0</button>
+                </div>
+                <div class="input-box">
+                    <label>Cin (الحمل السابق)</label>
+                    <button class="bit-toggle carry-in" id="inputCin" onclick="toggleBit('Cin')">0</button>
+                </div>
+            </div>
+
+            <div id="calculationSteps" class="step-section" style="display: none;"></div>
+
+            <div class="output-display">
+                <div class="output-box sum">
+                    <div class="output-label"><i class="fas fa-plus"></i> المجموع (Sum)</div>
+                    <div class="output-value" id="outputSum">0</div>
+                </div>
+                <div class="output-box carry">
+                    <div class="output-label"><i class="fas fa-arrow-up"></i> الحمل (Cout)</div>
+                    <div class="output-value" id="outputCout">0</div>
+                </div>
+            </div>
+
+            <div class="binary-addition" id="binaryAddition">
+                <div class="carry-row">Carry: <span id="carryDisplay">0</span></div>
+                <div><span id="aDisplay">0</span></div>
+                <div>+ <span id="bDisplay">0</span></div>
+                <div class="result-row"><span id="resultDisplay">00</span></div>
+            </div>
+        </section>
+
+        <!-- جدول الحقيقة -->
+        <section class="adder-container">
+            <h2><i class="fas fa-table" style="color: var(--primary-light)"></i> جدول الحقيقة الكامل</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">جميع الحالات الممكنة للجامع الكامل (8 حالات = 2³)</p>
+            
+            <div class="truth-table-container">
+                <table class="full-adder-table" id="truthTable">
+                    <thead>
+                        <tr>
+                            <th>A</th>
+                            <th>B</th>
+                            <th>Cin</th>
+                            <th class="output">Sum</th>
+                            <th class="output">Cout</th>
+                            <th>المعادلة</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- شرح البناء خطوة بخطوة -->
+        <section class="adder-container">
+            <h2><i class="fas fa-tools" style="color: var(--accent-color)"></i> بناء Full Adder من Half Adders</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">يمكن بناء الجامع الكامل باستخدام جامعين نصفيين + بوابة OR</p>
+            
+            <div class="step-section xor-step">
+                <h4><span style="background: var(--secondary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; margin-left: 0.5rem;">1</span> Half Adder الأول</h4>
+                <p style="margin: 1rem 0; color: var(--text-secondary);">يجمع A و B:</p>
+                <div class="formula-display">
+                    P = A ⊕ B (المجموع الجزئي)<br>
+                    G1 = A · B (الحمل الأول)
+                </div>
+            </div>
+            
+            <div class="step-section xor-step">
+                <h4><span style="background: var(--secondary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; margin-left: 0.5rem;">2</span> Half Adder الثاني</h4>
+                <p style="margin: 1rem 0; color: var(--text-secondary);">يجمع المجموع الجزئي P مع Cin:</p>
+                <div class="formula-display">
+                    <span class="sum">Sum = P ⊕ Cin = (A ⊕ B) ⊕ Cin</span><br>
+                    G2 = P · Cin = (A ⊕ B) · Cin
+                </div>
+            </div>
+            
+            <div class="step-section or-step">
+                <h4><span style="background: var(--accent-color); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; margin-left: 0.5rem;">3</span> بوابة OR للحمل النهائي</h4>
+                <p style="margin: 1rem 0; color: var(--text-secondary);">دمج الحملين للحصول على الحمل النهائي:</p>
+                <div class="formula-display">
+                    <span class="carry">Cout = G1 + G2 = (A · B) + ((A ⊕ B) · Cin)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ربط عدة Full Adders -->
+        <section class="adder-container">
+            <h2><i class="fas fa-link" style="color: var(--secondary-color)"></i> ربط Full Adders لجمع أرقام أكبر</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">لجمع رقمين 4-بت، نحتاج 4 Full Adders متصلة (Ripple Carry Adder)</p>
+            
+            <div class="cascade-demo" id="cascadeDemo">
+                <!-- سيتم ملؤها بـ JavaScript -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <label style="color: var(--text-secondary); margin-left: 1rem;">رقم A (4-بت):</label>
+                <input type="number" id="num4bitA" value="5" min="0" max="15" style="width: 60px; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--dark-bg); color: white; text-align: center;">
+                
+                <label style="color: var(--text-secondary); margin-right: 2rem; margin-left: 1rem;">رقم B (4-بت):</label>
+                <input type="number" id="num4bitB" value="3" min="0" max="15" style="width: 60px; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--dark-bg); color: white; text-align: center;">
+                
+                <button class="btn btn-primary" onclick="calculate4BitAddition()" style="margin-right: 1rem;"><i class="fas fa-calculator"></i> احسب</button>
+            </div>
+            
+            <div id="cascade4BitResult" style="margin-top: 1.5rem;"></div>
+        </section>
+
+        <!-- التطبيقات -->
+        <section class="adder-container">
+            <h2><i class="fas fa-laptop-code" style="color: var(--primary-light)"></i> تطبيقات Full Adder</h2>
+            
+            <div class="applications-grid">
+                <div class="app-card">
+                    <i class="fas fa-microchip" style="color: var(--primary-light);"></i>
+                    <h4>وحدة ALU</h4>
+                    <p>مكون أساسي في وحدة الحساب والمنطق داخل المعالج</p>
+                </div>
+                <div class="app-card">
+                    <i class="fas fa-calculator" style="color: var(--secondary-color);"></i>
+                    <h4>الآلات الحاسبة</h4>
+                    <p>تستخدم سلاسل من Full Adders لإجراء العمليات الحسابية</p>
+                </div>
+                <div class="app-card">
+                    <i class="fas fa-memory" style="color: var(--accent-color);"></i>
+                    <h4>عدادات الذاكرة</h4>
+                    <p>حساب عناوين الذاكرة وزيادة المؤشرات</p>
+                </div>
+                <div class="app-card">
+                    <i class="fas fa-image" style="color: #ec4899;"></i>
+                    <h4>معالجة الصور</h4>
+                    <p>عمليات على قيم البكسل في معالجة الرسومات</p>
+                </div>
+            </div>
+        </section>
+
+        <div style="text-align: center; margin: 2rem 0;">
+            <a href="project.html" class="btn btn-primary btn-lg"><i class="fas fa-arrow-right"></i> العودة لـ Half Adder</a>
+            <a href="simulator.html" class="btn btn-secondary btn-lg" style="margin-right: 1rem;"><i class="fas fa-play-circle"></i> المحاكي</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>, with support from Artificial Intelligence, Group 5, Information Technology Department, Level One.
+        </p>
+    </footer>
+
+    <script>
+        let values = { A: 0, B: 0, Cin: 0 };
+
+        function toggleBit(bit) {
+            values[bit] = values[bit] === 0 ? 1 : 0;
+            const btn = document.getElementById('input' + bit);
+            btn.textContent = values[bit];
+            btn.classList.toggle('active', values[bit] === 1);
+            calculate();
+            
+            // Track for achievements
+            if (window.AchievementManager) {
+                const uses = parseInt(localStorage.getItem('simulatorUses') || '0') + 1;
+                localStorage.setItem('simulatorUses', uses.toString());
+            }
+        }
+
+        function calculate() {
+            const A = values.A;
+            const B = values.B;
+            const Cin = values.Cin;
+
+            // Calculate Full Adder
+            const P = A ^ B;           // XOR for partial sum
+            const G1 = A & B;          // AND for first carry
+            const Sum = P ^ Cin;       // XOR for final sum
+            const G2 = P & Cin;        // AND for second carry
+            const Cout = G1 | G2;      // OR for final carry
+
+            // Update outputs
+            document.getElementById('outputSum').textContent = Sum;
+            document.getElementById('outputCout').textContent = Cout;
+
+            // Update binary addition display
+            document.getElementById('carryDisplay').textContent = Cin;
+            document.getElementById('aDisplay').textContent = A;
+            document.getElementById('bDisplay').textContent = Cin;
+            document.getElementById('resultDisplay').textContent = Cout.toString() + Sum.toString();
+
+            // Show calculation steps
+            showSteps(A, B, Cin, P, G1, Sum, G2, Cout);
+
+            // Highlight current row in truth table
+            highlightTruthTableRow(A, B, Cin);
+
+            // Play sound
+            if (window.SoundManager) SoundManager.play('toggle');
+        }
+
+        function showSteps(A, B, Cin, P, G1, Sum, G2, Cout) {
+            const stepsDiv = document.getElementById('calculationSteps');
+            stepsDiv.style.display = 'block';
+            
+            stepsDiv.innerHTML = `
+                <h4 style="margin-bottom: 1rem; color: var(--primary-light);"><i class="fas fa-list-ol"></i> خطوات الحساب:</h4>
+                <div style="display: grid; gap: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="gate-box xor">XOR</span>
+                        <span>P = ${A} ⊕ ${B} = <strong style="color: var(--secondary-color)">${P}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="gate-box and">AND</span>
+                        <span>G1 = ${A} · ${B} = <strong style="color: var(--accent-color)">${G1}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="gate-box xor">XOR</span>
+                        <span>Sum = ${P} ⊕ ${Cin} = <strong style="color: var(--secondary-color)">${Sum}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="gate-box and">AND</span>
+                        <span>G2 = ${P} · ${Cin} = <strong style="color: var(--accent-color)">${G2}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="gate-box or">OR</span>
+                        <span>Cout = ${G1} + ${G2} = <strong style="color: var(--accent-color)">${Cout}</strong></span>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; padding: 1rem; background: var(--dark-bg); border-radius: 10px; text-align: center;">
+                    <strong>${A} + ${B} + ${Cin} = <span style="color: var(--secondary-color)">${Sum}</span> مع حمل <span style="color: var(--accent-color)">${Cout}</span></strong>
+                    <br>
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">(في العشري: ${A + B + Cin})</span>
+                </div>
+            `;
+        }
+
+        function generateTruthTable() {
+            const tbody = document.querySelector('#truthTable tbody');
+            tbody.innerHTML = '';
+            
+            for (let a = 0; a <= 1; a++) {
+                for (let b = 0; b <= 1; b++) {
+                    for (let cin = 0; cin <= 1; cin++) {
+                        const sum = a ^ b ^ cin;
+                        const cout = (a & b) | (cin & (a ^ b));
+                        const decimal = a + b + cin;
+                        
+                        const row = document.createElement('tr');
+                        row.id = `row-${a}${b}${cin}`;
+                        row.innerHTML = `
+                            <td class="val-${a}">${a}</td>
+                            <td class="val-${b}">${b}</td>
+                            <td class="val-${cin}">${cin}</td>
+                            <td class="val-${sum}"><strong>${sum}</strong></td>
+                            <td class="val-${cout}"><strong>${cout}</strong></td>
+                            <td style="font-size: 0.9rem; color: var(--text-muted);">${a}+${b}+${cin}=${decimal}</td>
+                        `;
+                        tbody.appendChild(row);
+                    }
+                }
+            }
+        }
+
+        function highlightTruthTableRow(a, b, cin) {
+            document.querySelectorAll('#truthTable tbody tr').forEach(row => {
+                row.classList.remove('highlight');
+            });
+            const row = document.getElementById(`row-${a}${b}${cin}`);
+            if (row) row.classList.add('highlight');
+        }
+
+        function calculate4BitAddition() {
+            const numA = Math.min(15, Math.max(0, parseInt(document.getElementById('num4bitA').value) || 0));
+            const numB = Math.min(15, Math.max(0, parseInt(document.getElementById('num4bitB').value) || 0));
+            
+            const binaryA = numA.toString(2).padStart(4, '0');
+            const binaryB = numB.toString(2).padStart(4, '0');
+            
+            let carry = 0;
+            let result = '';
+            let steps = [];
+            
+            // Calculate bit by bit from right to left
+            for (let i = 3; i >= 0; i--) {
+                const a = parseInt(binaryA[i]);
+                const b = parseInt(binaryB[i]);
+                const sum = a ^ b ^ carry;
+                const newCarry = (a & b) | (carry & (a ^ b));
+                
+                steps.unshift({
+                    position: 3 - i,
+                    a, b, cin: carry,
+                    sum, cout: newCarry
+                });
+                
+                result = sum + result;
+                carry = newCarry;
+            }
+            
+            // Final result with overflow
+            const finalResult = carry + result;
+            const decimalResult = numA + numB;
+            
+            // Display cascade
+            let cascadeHTML = '';
+            steps.forEach((step, idx) => {
+                cascadeHTML += `
+                    <div class="fa-block">
+                        <h4>FA${idx}</h4>
+                        <div class="bits">
+                            A=${step.a} B=${step.b}<br>
+                            Cin=${step.cin}
+                        </div>
+                        <div style="margin-top: 0.5rem; font-size: 0.85rem;">
+                            S=<span style="color: var(--secondary-color)">${step.sum}</span>
+                            C=<span style="color: var(--accent-color)">${step.cout}</span>
+                        </div>
+                    </div>
+                `;
+                if (idx < steps.length - 1) {
+                    cascadeHTML += '<div class="cascade-arrow"><i class="fas fa-arrow-left"></i></div>';
+                }
+            });
+            
+            document.getElementById('cascadeDemo').innerHTML = cascadeHTML;
+            
+            document.getElementById('cascade4BitResult').innerHTML = `
+                <div class="binary-addition">
+                    <div style="color: var(--text-muted);">التمثيل الثنائي:</div>
+                    <div style="margin: 0.5rem 0;">
+                        <span style="color: var(--primary-light)">${binaryA}</span> (${numA})<br>
+                        + <span style="color: var(--primary-light)">${binaryB}</span> (${numB})<br>
+                        <div style="border-top: 2px solid var(--text-muted); padding-top: 0.5rem; margin-top: 0.5rem;">
+                            <span style="color: var(--secondary-color)">${finalResult}</span> (${decimalResult})
+                        </div>
+                    </div>
+                    ${carry ? '<div style="color: var(--accent-color); font-size: 0.9rem; margin-top: 0.5rem;">⚠️ يوجد فيض (Overflow)</div>' : ''}
+                </div>
+            `;
+            
+            if (window.SoundManager) SoundManager.play('success');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            generateTruthTable();
+            calculate();
+            calculate4BitAddition();
+        });
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+

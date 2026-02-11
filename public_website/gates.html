@@ -1,0 +1,247 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>البوابات المنطقية - الأنواع والشرح</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="index.html" class="logo"
+          ><div class="logo-icon"><i class="fas fa-microchip"></i></div>
+          <span>البوابات المنطقية</span></a
+        >
+        <button
+          class="menu-toggle"
+          onclick="
+            document.getElementById('navLinks').classList.toggle('active')
+          "
+        >
+          <i class="fas fa-bars"></i>
+        </button>
+        <ul class="nav-links" id="navLinks">
+          <li>
+            <a href="index.html"><i class="fas fa-home"></i> الرئيسية</a>
+          </li>
+          <li>
+            <a href="gates.html" class="active"
+              ><i class="fas fa-project-diagram"></i> البوابات</a
+            >
+          </li>
+          <li>
+            <a href="simulator.html"
+              ><i class="fas fa-play-circle"></i> المحاكي</a
+            >
+          </li>
+          <li>
+            <a href="builder.html"
+              ><i class="fas fa-drafting-compass"></i> المنشئ</a
+            >
+          </li>
+          <li>
+            <a href="karnaugh.html"><i class="fas fa-th"></i> K-Map</a>
+          </li>
+          <li>
+            <a href="flipflops.html"
+              ><i class="fas fa-memory"></i> Flip-Flops</a
+            >
+          </li>
+          <li>
+            <a href="quiz.html"
+              ><i class="fas fa-question-circle"></i> الاختبار</a
+            >
+          </li>
+          <li>
+            <a href="binary.html"
+              ><i class="fas fa-code"></i> الأنظمة العددية</a
+            >
+          </li>
+          <li>
+            <a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a>
+          </li>
+          <li>
+            <a href="glossary.html"><i class="fas fa-book"></i> القاموس</a>
+          </li>
+          <li>
+            <a href="about.html"><i class="fas fa-users"></i> الفريق</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <main class="container">
+      <section class="section-header" style="margin-top: 2rem">
+        <h1 class="text-gradient">
+          <i class="fas fa-project-diagram"></i> البوابات المنطقية
+        </h1>
+        <p>تعرف على كل بوابة منطقية مع جدول الحقيقة</p>
+      </section>
+      <section class="gates-section" id="gatesContainer">
+        <!-- سيتم تحميل البوابات هنا عبر JavaScript -->
+      </section>
+      <div style="text-align: center; margin-top: 2rem">
+        <a href="simulator.html" class="btn btn-primary btn-lg"
+          ><i class="fas fa-play"></i> جرب البوابات</a
+        >
+      </div>
+    </main>
+    <footer class="footer">
+      <p>&copy; <span id="currentYear"></span> مشروع البوابات المنطقية</p>
+      <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+        This website was developed by
+        <strong style="color: var(--primary-light)">Elias Ahmed Mohammed</strong>, with support from Artificial Intelligence, Group 5, Information
+        Technology Department, Level One.
+      </p>
+    </footer>
+    <script src="features.js"></script>
+    <script>
+      // بيانات البوابات المنطقية
+      const gates = [
+        {
+          name: "NOT",
+          arabicName: "NOT (عكس)",
+          color: "#ef4444",
+          desc: "تعكس قيمة المدخل. إذا كان المدخل 1 يصبح الخرج 0 والعكس صحيح.",
+          formula: "Y = A̅",
+          inputs: 1,
+          truthTable: [
+            { inputs: [0], output: 1 },
+            { inputs: [1], output: 0 },
+          ],
+        },
+        {
+          name: "AND",
+          arabicName: "AND (و)",
+          color: "#6366f1",
+          desc: "تعطي 1 فقط إذا كانت جميع المدخلات 1. وإلا تعطي 0.",
+          formula: "Y = A · B",
+          inputs: 2,
+          truthTable: [
+            { inputs: [0, 0], output: 0 },
+            { inputs: [0, 1], output: 0 },
+            { inputs: [1, 0], output: 0 },
+            { inputs: [1, 1], output: 1 },
+          ],
+        },
+        {
+          name: "OR",
+          arabicName: "OR (أو)",
+          color: "#10b981",
+          desc: "تعطي 1 إذا كان أي من المدخلات 1. تعطي 0 فقط إذا كانت جميع المدخلات 0.",
+          formula: "Y = A + B",
+          inputs: 2,
+          truthTable: [
+            { inputs: [0, 0], output: 0 },
+            { inputs: [0, 1], output: 1 },
+            { inputs: [1, 0], output: 1 },
+            { inputs: [1, 1], output: 1 },
+          ],
+        },
+        {
+          name: "NAND",
+          arabicName: "NAND (عكس و)",
+          color: "#f59e0b",
+          desc: "عكس بوابة AND. تعطي 0 فقط إذا كانت جميع المدخلات 1.",
+          formula: "Y = (A · B)̅",
+          inputs: 2,
+          truthTable: [
+            { inputs: [0, 0], output: 1 },
+            { inputs: [0, 1], output: 1 },
+            { inputs: [1, 0], output: 1 },
+            { inputs: [1, 1], output: 0 },
+          ],
+        },
+        {
+          name: "NOR",
+          arabicName: "NOR (عكس أو)",
+          color: "#8b5cf6",
+          desc: "عكس بوابة OR. تعطي 1 فقط إذا كانت جميع المدخلات 0.",
+          formula: "Y = (A + B)̅",
+          inputs: 2,
+          truthTable: [
+            { inputs: [0, 0], output: 1 },
+            { inputs: [0, 1], output: 0 },
+            { inputs: [1, 0], output: 0 },
+            { inputs: [1, 1], output: 0 },
+          ],
+        },
+        {
+          name: "XOR",
+          arabicName: "XOR (حصري أو)",
+          color: "#ec4899",
+          desc: "تعطي 1 فقط إذا كانت المدخلات مختلفة.",
+          formula: "Y = A ⊕ B",
+          inputs: 2,
+          truthTable: [
+            { inputs: [0, 0], output: 0 },
+            { inputs: [0, 1], output: 1 },
+            { inputs: [1, 0], output: 1 },
+            { inputs: [1, 1], output: 0 },
+          ],
+        },
+        {
+          name: "XNOR",
+          arabicName: "XNOR (عكس حصري)",
+          color: "#14b8a6",
+          desc: "عكس بوابة XOR. تعطي 1 فقط إذا كانت المدخلات متساوية.",
+          formula: "Y = (A ⊕ B)̅",
+          inputs: 2,
+          truthTable: [
+            { inputs: [0, 0], output: 1 },
+            { inputs: [0, 1], output: 0 },
+            { inputs: [1, 0], output: 0 },
+            { inputs: [1, 1], output: 1 },
+          ],
+        },
+      ];
+
+      // توليد بطاقات البوابات
+      function renderGates() {
+        const container = document.getElementById("gatesContainer");
+        container.innerHTML = gates
+          .map(
+            (gate, index) => `
+                <div class="gate-card" style="animation: fadeInUp 0.5s ease ${index * 0.1}s backwards;">
+                    <div class="gate-info">
+                        <h3 style="color:${gate.color}"><i class="fas fa-microchip"></i> ${gate.arabicName}</h3>
+                        <p>${gate.desc}</p>
+                        <div class="gate-formula">المعادلة: ${gate.formula}</div>
+                    </div>
+                    <div>
+                        <h4 style="text-align:center;margin-bottom:1rem;color:var(--text-secondary)">جدول الحقيقة</h4>
+                        <table class="truth-table">
+                            <thead>
+                                <tr style="background:${gate.color}">
+                                    ${gate.inputs === 1 ? "<th>A</th><th>Y</th>" : "<th>A</th><th>B</th><th>Y</th>"}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${gate.truthTable
+                                  .map(
+                                    (row) => `
+                                    <tr>
+                                        ${row.inputs.map((v) => `<td class="value-${v}">${v}</td>`).join("")}
+                                        <td class="value-${row.output}">${row.output}</td>
+                                    </tr>
+                                `,
+                                  )
+                                  .join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      // تحميل البوابات عند بدء الصفحة
+      document.addEventListener("DOMContentLoaded", renderGates);
+    </script>
+  </body>
+</html>

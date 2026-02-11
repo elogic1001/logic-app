@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni-Lib Pro | تفاصيل المشروع</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #f59e0b; /* Orange/Gold for Library */
+            --secondary: #d97706;
+            --bg: #1e1b4b; /* Deep Indigo */
+            --glass: rgba(245, 158, 11, 0.05);
+            --border: rgba(245, 158, 11, 0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: #fff; overflow-x: hidden; }
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        header { height: 100vh; display: flex; align-items: center; position: relative; }
+        .back-btn { position: absolute; top: 40px; right: 40px; text-decoration: none; color: #fff; padding: 10px 20px; background: rgba(255,255,255,0.1); border-radius: 50px; display: flex; gap: 10px; transition: 0.3s; }
+        .back-btn:hover { background: var(--primary); }
+
+        h1 { font-size: 4.5rem; margin-bottom: 2rem; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .tech-item { display: flex; gap: 10px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; border: 1px solid var(--border); align-items: center; }
+        .tech-stack { display: flex; gap: 20px; margin-top: 3rem; flex-wrap: wrap; }
+        
+        .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-bottom: 150px; align-items: center; }
+        .feature-card { background: linear-gradient(135deg, rgba(245,158,11,0.1), transparent); border: 1px solid var(--border); padding: 40px; border-radius: 30px; text-align: center; }
+        
+        .challenge-box { background: linear-gradient(90deg, #78350f, #f59e0b); border-radius: 30px; padding: 80px; text-align: center; margin-top: 50px; }
+        
+        @media (max-width: 768px) { h1 { font-size: 3rem; } .feature-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <a href="about.html" class="back-btn"><i class="fas fa-arrow-right"></i> رجوع</a>
+
+    <header class="container">
+        <div>
+            <span style="color: var(--primary); border: 1px solid var(--primary); padding: 5px 15px; border-radius: 20px;">Knowledge Base</span>
+            <h1>University <br>Smart Library</h1>
+            <p style="font-size: 1.2rem; color: #cbd5e1; max-width: 600px; line-height: 1.7;">
+                أرشفة المعرفة وإدارة الموارد الأكاديمية لم تكن أسهل من قبل. نظام متطور يربط بين الطلاب، الباحثين، وأمين المكتبة، مع دعم كامل للكتب الرقمية (E-books) والإعارة الذكية.
+            </p>
+            <div class="tech-stack">
+                <div class="tech-item"><i class="fab fa-php" style="color: #777bb3;"></i> PHP & Laravel</div>
+                <div class="tech-item"><i class="fas fa-search" style="color: #f59e0b;"></i> Algolia Search</div>
+                <div class="tech-item"><i class="fas fa-chart-pie" style="color: #f43f5e;"></i> Chart.js Analytics</div>
+            </div>
+        </div>
+    </header>
+
+    <section class="container" style="padding-bottom: 100px;">
+        <div class="feature-grid">
+            <div>
+                <h2 style="font-size: 2.5rem; margin-bottom: 20px;">الأرشيف الرقمي الذكي</h2>
+                <p style="color: #cbd5e1; line-height: 1.8;">
+                    يمكن للطلاب البحث في آلاف العناوين، الرسائل الجامعية، والدوريات العلمية في ثوانٍ. يدعم النظام تصنيف ديوي العشري (Dewey Decimal) وفهرسة متقدمة للمحتوى.
+                </p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-book-reader" style="font-size: 5rem; color: var(--primary); margin-bottom: 20px;"></i>
+                <h3>Digital Archive</h3>
+                <p>Advanced OCR Search</p>
+            </div>
+        </div>
+
+        <div class="feature-grid" style="direction: ltr;">
+            <div style="direction: rtl;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 20px;">نظام الإعارة بالباركود</h2>
+                <p style="color: #cbd5e1; line-height: 1.8;">
+                     تتبع حركة الكتاب من الرف إلى الطالب. نظام تنبيهات تلقائي عبر البريد الإلكتروني لتذكير الطلاب بمواعيد الإرجاع، مع احتساب الغرامات التأخيرية آلياً.
+                </p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-barcode" style="font-size: 5rem; color: #d97706; margin-bottom: 20px;"></i>
+                <h3>Smart Lending</h3>
+                <p>Automated Tracking</p>
+            </div>
+        </div>
+
+        <div class="challenge-box">
+            <h2>تجربة المستخدم</h2>
+            <p style="max-width: 800px; margin: 20px auto; line-height: 1.6;">
+                ركزنا في هذا المشروع على سهولة الوصول (Accessibility). واجهة نظيفة وبسيطة تساعد الطالب في الوصول للمعلومة بأقل عدد من النقرات، مع دعم كامل للأجهزة المحمولة.
+            </p>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 50px; color: #64748b; border-top: 1px solid var(--border);">
+        <p>&copy; 2026 Developed with Passion by TAIZ TECH</p>
+    </footer>
+
+    <script>
+        // Floating Books Animation
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({alpha: true});
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const geometry = new THREE.BoxGeometry(1, 1.5, 0.2);
+        const material = new THREE.MeshNormalMaterial({wireframe: true, opacity: 0.1, transparent: true});
+        
+        const books = [];
+        for(let i=0; i<20; i++) {
+            const book = new THREE.Mesh(geometry, material);
+            book.position.set((Math.random()-0.5)*15, (Math.random()-0.5)*15, (Math.random()-0.5)*10);
+            book.rotation.set(Math.random(), Math.random(), Math.random());
+            scene.add(book);
+            books.push(book);
+        }
+
+        camera.position.z = 10;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            books.forEach(book => {
+                book.rotation.x += 0.005;
+                book.rotation.y += 0.005;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+             camera.aspect = window.innerWidth/window.innerHeight;
+             camera.updateProjectionMatrix();
+             renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        gsap.from("header > div", {y: 100, opacity: 0, duration: 1});
+    </script>
+</body>
+</html>

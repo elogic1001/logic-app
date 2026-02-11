@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاكي التفاعلي - البوابات المنطقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html" class="active"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="builder.html"><i class="fas fa-drafting-compass"></i> المنشئ</a></li>
+                <li><a href="karnaugh.html"><i class="fas fa-th"></i> K-Map</a></li>
+                <li><a href="flipflops.html"><i class="fas fa-memory"></i> Flip-Flops</a></li>
+                <li><a href="quiz.html"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                <li><a href="glossary.html"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="about.html"><i class="fas fa-users"></i> الفريق</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main class="container">
+        <section class="section-header" style="margin-top:2rem">
+            <h1 class="text-gradient"><i class="fas fa-play-circle"></i> المحاكي التفاعلي</h1>
+            <p>اختر بوابة وجرب تغيير المدخلات لترى النتيجة</p>
+        </section>
+        <div class="simulator-container">
+            <div class="gate-selector">
+                <button class="gate-btn active" onclick="selectGate('AND')">AND</button>
+                <button class="gate-btn" onclick="selectGate('OR')">OR</button>
+                <button class="gate-btn" onclick="selectGate('NOT')">NOT</button>
+                <button class="gate-btn" onclick="selectGate('XOR')">XOR</button>
+                <button class="gate-btn" onclick="selectGate('NAND')">NAND</button>
+                <button class="gate-btn" onclick="selectGate('NOR')">NOR</button>
+            </div>
+            <div class="simulator-area">
+                <div class="inputs-section">
+                    <div class="input-group"><span class="input-label">المدخل A:</span><div class="toggle-switch" id="inputA" onclick="toggleInput('A')"></div><span id="valueA">0</span></div>
+                    <div class="input-group" id="inputBGroup"><span class="input-label">المدخل B:</span><div class="toggle-switch" id="inputB" onclick="toggleInput('B')"></div><span id="valueB">0</span></div>
+                </div>
+                <div class="gate-visual">
+                    <div class="gate-symbol" id="gateSymbol">AND</div>
+                    <span class="gate-name" id="gateName">بوابة AND</span>
+                </div>
+                <div class="outputs-section">
+                    <div class="input-group"><span class="input-label">المخرج Y:</span><div class="output-indicator low" id="output">0</div></div>
+                </div>
+            </div>
+            <div id="truthTableContainer" style="margin-top:2rem"></div>
+        </div>
+    </main>
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>, with support from Artificial Intelligence, Group 5, Information Technology Department, Level One.
+        </p>
+    </footer>
+    <script>
+        let currentGate = 'AND', inputA = 0, inputB = 0;
+        const gates = {
+            AND: {name:'بوابة AND', calc:(a,b)=>a&&b, truth:[['0','0','0'],['0','1','0'],['1','0','0'],['1','1','1']]},
+            OR: {name:'بوابة OR', calc:(a,b)=>a||b, truth:[['0','0','0'],['0','1','1'],['1','0','1'],['1','1','1']]},
+            NOT: {name:'بوابة NOT', calc:(a)=>!a, single:true, truth:[['0','1'],['1','0']]},
+            XOR: {name:'بوابة XOR', calc:(a,b)=>a!==b, truth:[['0','0','0'],['0','1','1'],['1','0','1'],['1','1','0']]},
+            NAND: {name:'بوابة NAND', calc:(a,b)=>!(a&&b), truth:[['0','0','1'],['0','1','1'],['1','0','1'],['1','1','0']]},
+            NOR: {name:'بوابة NOR', calc:(a,b)=>!(a||b), truth:[['0','0','1'],['0','1','0'],['1','0','0'],['1','1','0']]}
+        };
+        function selectGate(gate) {
+            currentGate = gate;
+            document.querySelectorAll('.gate-btn').forEach(b=>b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('gateSymbol').textContent = gate;
+            document.getElementById('gateName').textContent = gates[gate].name;
+            document.getElementById('inputBGroup').style.display = gates[gate].single ? 'none' : 'flex';
+            updateOutput();
+            renderTruthTable();
+        }
+        function toggleInput(input) {
+            if(input==='A') { inputA=1-inputA; document.getElementById('inputA').classList.toggle('active'); document.getElementById('valueA').textContent=inputA; }
+            else { inputB=1-inputB; document.getElementById('inputB').classList.toggle('active'); document.getElementById('valueB').textContent=inputB; }
+            updateOutput();
+        }
+        function updateOutput() {
+            const g = gates[currentGate], result = g.single ? g.calc(inputA) : g.calc(inputA,inputB);
+            const out = document.getElementById('output'), val = result ? 1 : 0;
+            out.textContent = val;
+            out.className = 'output-indicator ' + (val ? 'high' : 'low');
+        }
+        function renderTruthTable() {
+            const g = gates[currentGate], single = g.single;
+            let html = '<table class="truth-table"><thead><tr>' + (single ? '<th>A</th><th>Y</th>' : '<th>A</th><th>B</th><th>Y</th>') + '</tr></thead><tbody>';
+            g.truth.forEach(r => { html += '<tr>'; r.forEach(v => html += '<td class="value-'+v+'">'+v+'</td>'); html += '</tr>'; });
+            html += '</tbody></table>';
+            document.getElementById('truthTableContainer').innerHTML = html;
+        }
+        renderTruthTable();
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+

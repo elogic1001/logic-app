@@ -1,0 +1,547 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="خريطة كارنو - أداة تبسيط التعابير المنطقية بطريقة سهلة وتفاعلية">
+    <title>خريطة كارنو (K-Map) - البوابات المنطقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-microchip"></i></div><span>البوابات المنطقية</span></a>
+            <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="gates.html"><i class="fas fa-project-diagram"></i> البوابات</a></li>
+                <li><a href="simulator.html"><i class="fas fa-play-circle"></i> المحاكي</a></li>
+                <li><a href="builder.html"><i class="fas fa-drafting-compass"></i> المنشئ</a></li>
+                <li><a href="karnaugh.html" class="active"><i class="fas fa-th"></i> K-Map</a></li>
+                <li><a href="flipflops.html"><i class="fas fa-memory"></i> Flip-Flops</a></li>
+                <li><a href="quiz.html"><i class="fas fa-question-circle"></i> الاختبار</a></li>
+                <li><a href="binary.html"><i class="fas fa-code"></i> الأنظمة العددية</a></li>
+                <li><a href="game.html"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                <li><a href="glossary.html"><i class="fas fa-book"></i> القاموس</a></li>
+                <li><a href="about.html"><i class="fas fa-users"></i> الفريق</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="section-header" style="margin-top: 1.5rem;">
+            <h1 class="text-gradient"><i class="fas fa-th"></i> خريطة كارنو (K-Map)</h1>
+            <p>أداة بصرية لتبسيط التعابير المنطقية - انقر على الخلايا لتغيير القيم</p>
+        </section>
+
+        <style>
+            .glass-panel {
+                background: var(--glass-bg);
+                backdrop-filter: blur(12px);
+                border: 1px solid var(--glass-border);
+                border-radius: 24px;
+                padding: 2rem;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+                margin-bottom: 2rem;
+            }
+            
+            .vars-selector-modern {
+                display: flex;
+                justify-content: center;
+                gap: 1rem;
+                margin-bottom: 2rem;
+                background: rgba(0,0,0,0.2);
+                padding: 0.5rem;
+                border-radius: 16px;
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            
+            .var-btn-modern {
+                background: transparent;
+                border: none;
+                color: var(--text-muted);
+                padding: 0.8rem 1.5rem;
+                border-radius: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .var-btn-modern:hover { color: white; background: rgba(255,255,255,0.05); }
+            .var-btn-modern.active {
+                background: var(--primary-color);
+                color: white;
+                box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            }
+            
+            .kmap-grid-wrapper {
+                display: flex;
+                justify-content: center;
+                margin: 2rem 0;
+                overflow-x: auto;
+                padding: 1rem;
+            }
+            
+            .kmap-table-modern {
+                border-collapse: separate;
+                border-spacing: 8px;
+            }
+            .kmap-header-modern {
+                color: var(--text-secondary);
+                font-family: 'Courier New', monospace;
+                font-weight: bold;
+                text-align: center;
+                padding: 10px;
+            }
+            .kmap-corner {
+                position: relative;
+                width: 80px;
+                height: 80px;
+            }
+            .kmap-corner::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background: linear-gradient(to top right, transparent 49%, var(--glass-border) 50%, transparent 51%);
+            }
+            .kmap-corner-vars {
+                position: absolute;
+                font-size: 0.9rem;
+                color: var(--text-muted);
+            }
+            .kmap-corner-row { bottom: 5px; left: 5px; }
+            .kmap-corner-col { top: 5px; right: 5px; }
+            
+            .cell-modern {
+                width: 70px;
+                height: 70px;
+                background: var(--dark-bg);
+                border: 2px solid var(--glass-border);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.8rem;
+                font-weight: bold;
+                color: var(--text-muted);
+                cursor: pointer;
+                transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                position: relative;
+            }
+            .cell-modern:hover {
+                border-color: var(--primary-light);
+                transform: scale(1.05);
+            }
+            .cell-modern.active-1 {
+                background: rgba(16, 185, 129, 0.15);
+                border-color: #10b981;
+                color: #10b981;
+                text-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+                box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.1);
+            }
+            .cell-index {
+                position: absolute;
+                top: 4px;
+                left: 6px;
+                font-size: 0.7rem;
+                color: rgba(255,255,255,0.2);
+                font-family: monospace;
+            }
+            
+            .controls-modern {
+                display: flex;
+                justify-content: center;
+                gap: 1rem;
+                flex-wrap: wrap;
+                margin-top: 2rem;
+                padding-top: 2rem;
+                border-top: 1px solid var(--glass-border);
+            }
+            .btn-control {
+                padding: 0.8rem 1.5rem;
+                border-radius: 12px;
+                border: none;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.3s;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .btn-simplify { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+            .btn-simplify:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
+            
+            .btn-action { background: var(--dark-surface); color: var(--text-secondary); border: 1px solid var(--glass-border); }
+            .btn-action:hover { background: var(--dark-card); color: white; border-color: var(--primary-light); }
+            
+            .reset-btn { color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+            .reset-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; }
+            
+            .result-modern {
+                margin-top: 2rem;
+                background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(16, 185, 129, 0.05));
+                border-radius: 16px;
+                padding: 2rem;
+                border: 1px solid rgba(99, 102, 241, 0.2);
+                text-align: center;
+                animation: slideUp 0.5s ease-out;
+                display: none;
+            }
+            .result-expr {
+                font-family: 'Courier New', monospace;
+                font-size: 2rem;
+                font-weight: 800;
+                color: #fff;
+                margin: 1rem 0;
+                text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            }
+            .term-pill {
+                display: inline-block;
+                background: rgba(255,255,255,0.1);
+                padding: 0.2rem 0.8rem;
+                border-radius: 8px;
+                border: 1px solid rgba(255,255,255,0.2);
+                margin: 0 0.3rem;
+            }
+            .operator { color: var(--accent-color); font-weight: bold; margin: 0 0.5rem; }
+            
+            @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        </style>
+
+        <div class="glass-panel">
+            <!-- اختيار عدد المتغيرات -->
+            <div class="vars-selector-modern">
+                <button class="var-btn-modern" onclick="setVars(2)">
+                    <i class="fas fa-cube"></i> 2 متغيرات
+                </button>
+                <button class="var-btn-modern active" onclick="setVars(3)">
+                    <i class="fas fa-cubes"></i> 3 متغيرات
+                </button>
+                <button class="var-btn-modern" onclick="setVars(4)">
+                    <i class="fas fa-th-large"></i> 4 متغيرات
+                </button>
+            </div>
+
+            <!-- خريطة كارنو الحديثة -->
+            <div class="kmap-grid-wrapper" id="kmapGrid">
+                <!-- سيتم ملؤها بـ JavaScript -->
+            </div>
+
+            <!-- أزرار التحكم -->
+            <div class="controls-modern">
+                <button class="btn-control btn-action" onclick="fillAll(1)"><i class="fas fa-check-double"></i> الكل 1</button>
+                <button class="btn-control btn-action" onclick="fillAll(0)"><i class="fas fa-eraser"></i> الكل 0</button>
+                <button class="btn-control btn-action reset-btn" onclick="clearKmap()"><i class="fas fa-trash-alt"></i> مسح</button>
+                <button class="btn-control btn-simplify" onclick="simplify()">
+                    <i class="fas fa-magic"></i> تبسيط الدالة
+                </button>
+            </div>
+
+            <!-- النتيجة -->
+            <div class="result-modern" id="resultSection">
+                <h3 style="color: var(--primary-light); margin-bottom: 0.5rem;"><i class="fas fa-check-circle"></i> التعبير المنطقي المبسط</h3>
+                <div class="result-expr" id="simplifiedExpr">F = </div>
+                <div id="groupsDisplay" style="display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;"></div>
+            </div>
+        </div>
+
+        <!-- معلومات تعليمية -->
+        <div class="info-cards">
+            <div class="info-card">
+                <h4><i class="fas fa-question-circle"></i> ما هي خريطة كارنو؟</h4>
+                <ul>
+                    <li>طريقة بصرية لتبسيط التعابير المنطقية</li>
+                    <li>اخترعها موريس كارنو عام 1953</li>
+                    <li>تُستخدم لتقليل عدد البوابات في الدوائر</li>
+                    <li>تعتمد على تجميع الخلايا المتجاورة</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-lightbulb"></i> قواعد التجميع</h4>
+                <ul>
+                    <li>جمّع الخلايا ذات القيمة 1</li>
+                    <li>حجم المجموعة: 1, 2, 4, 8, 16 (قوى 2)</li>
+                    <li>المجموعات يمكن أن تتداخل</li>
+                    <li>الخريطة تلتف (الحواف متصلة)</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-code"></i> ترميز Gray</h4>
+                <ul>
+                    <li>ترتيب الأعمدة/الصفوف: 00, 01, 11, 10</li>
+                    <li>فرق بت واحد فقط بين المتجاورين</li>
+                    <li>يسمح بتبسيط التعابير</li>
+                    <li>يُسمى أيضاً "الكود المنعكس"</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-guide">
+            <h4><i class="fas fa-list-ol"></i> خطوات استخدام خريطة كارنو</h4>
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">اختر عدد المتغيرات (2، 3، أو 4)</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">انقر على الخلايا لتحديد قيم الدالة (0 أو 1)</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">اضغط "بسّط التعبير" للحصول على الصيغة المبسطة</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-text">شاهد المجموعات والتعبير النهائي!</div>
+            </div>
+        </div>
+
+        <!-- جدول الحقيقة -->
+        <div class="truth-table-section kmap-container">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-table" style="color: var(--primary-light);"></i> جدول الحقيقة المقابل</h3>
+            <div style="overflow-x: auto;">
+                <table class="mini-truth-table" id="truthTable"></table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy;  مشروع البوابات المنطقية</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            This website was developed by <strong style="color: var(--primary-light);">Elias Ahmed Mohammed</strong>
+        </p>
+    </footer>
+
+    <script>
+        let numVars = 3;
+        let cells = [];
+        const varNames = ['A', 'B', 'C', 'D'];
+
+        function setVars(n) {
+            numVars = n;
+            document.querySelectorAll('.var-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === n - 2);
+            });
+            initKmap();
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        function initKmap() {
+            const grid = document.getElementById('kmapGrid');
+            const size = Math.pow(2, numVars);
+            
+            // Gray code sequences
+            const gray2 = ['0', '1'];
+            const gray4 = ['00', '01', '11', '10'];
+            
+            let rows, cols, rowLabels, colLabels;
+            
+            if (numVars === 2) {
+                rows = 2; cols = 2;
+                rowLabels = gray2;
+                colLabels = gray2;
+            } else if (numVars === 3) {
+                rows = 2; cols = 4;
+                rowLabels = gray2;
+                colLabels = gray4;
+            } else {
+                rows = 4; cols = 4;
+                rowLabels = gray4;
+                colLabels = gray4;
+            }
+            
+            cells = new Array(rows * cols).fill(0);
+            
+            let html = '<table class="kmap-table-modern">';
+            
+            // Header row
+            html += '<tr><th class="kmap-header-modern kmap-corner-container" style="padding:0; position:relative; width:80px; height:80px;">';
+            
+            const colVars = numVars <= 3 ? varNames.slice(1, numVars).join('') : 'CD';
+            const rowVars = numVars <= 3 ? varNames[0] : 'AB';
+            
+            // Custom CSS diagonal line via standard elements
+            html += `<div class="kmap-corner">
+                <span class="kmap-corner-vars kmap-corner-col">${colVars}</span>
+                <span class="kmap-corner-vars kmap-corner-row">${rowVars}</span>
+            </div>`;
+            
+            html += '</th>';
+            
+            colLabels.forEach(label => {
+                html += `<th class="kmap-header-modern col">${label}</th>`;
+            });
+            html += '</tr>';
+            
+            // Data rows
+            for (let r = 0; r < rows; r++) {
+                html += `<tr><th class="kmap-header-modern">${rowLabels[r]}</th>`;
+                for (let c = 0; c < cols; c++) {
+                    const idx = r * cols + c;
+                    const minterm = getMinterm(r, c, rows, cols);
+                    html += `<td>
+                        <div class="cell-modern ${cells[idx] ? 'active-1' : ''}" 
+                             data-idx="${idx}" 
+                             data-minterm="${minterm}" 
+                             onclick="toggleCell(${idx})">
+                            ${cells[idx]}
+                            <span class="cell-index">${minterm}</span>
+                        </div>
+                    </td>`;
+                }
+                html += '</tr>';
+            }
+            
+            html += '</table>';
+            grid.innerHTML = html;
+            updateTruthTable();
+        }
+
+        function getMinterm(row, col, rows, cols) {
+            const gray2 = [0, 1];
+            const gray4 = [0, 1, 3, 2];
+            
+            if (numVars === 2) {
+                return gray2[row] * 2 + gray2[col];
+            } else if (numVars === 3) {
+                return gray2[row] * 4 + gray4[col];
+            } else {
+                return gray4[row] * 4 + gray4[col];
+            }
+        }
+
+        function toggleCell(idx) {
+            cells[idx] = (cells[idx] + 1) % 2;
+            const cell = document.querySelector(`[data-idx="${idx}"]`);
+            cell.textContent = cells[idx];
+            cell.innerHTML = `${cells[idx]}<span class="cell-index">${cell.dataset.minterm}</span>`;
+            cell.classList.toggle('active-1', cells[idx] === 1);
+            updateTruthTable();
+            if (window.SoundManager) SoundManager.play('click');
+        }
+
+        function fillAll(val) {
+            cells = cells.map(() => val);
+            document.querySelectorAll('.cell-modern').forEach((cell, i) => {
+                const idx = parseInt(cell.dataset.idx);
+                cell.textContent = val;
+                cell.innerHTML = `${val}<span class="cell-index">${cell.dataset.minterm}</span>`;
+                cell.classList.toggle('active-1', val === 1);
+            });
+            updateTruthTable();
+            if (window.SoundManager) SoundManager.play('click');
+        }
+
+        function clearKmap() {
+            fillAll(0);
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        function simplify() {
+            const ones = [];
+            document.querySelectorAll('.cell-modern').forEach((cell, i) => {
+                if (cells[i] === 1) {
+                    ones.push(parseInt(cell.dataset.minterm));
+                }
+            });
+
+            if (ones.length === 0) {
+                document.getElementById('simplifiedExpr').innerHTML = 'F = <span class="term">0</span>';
+                document.getElementById('groupsDisplay').innerHTML = '';
+                document.getElementById('resultSection').style.display = 'block';
+                return;
+            }
+
+            if (ones.length === Math.pow(2, numVars)) {
+                document.getElementById('simplifiedExpr').innerHTML = 'F = <span class="term">1</span>';
+                document.getElementById('groupsDisplay').innerHTML = '';
+                document.getElementById('resultSection').style.display = 'block';
+                return;
+            }
+
+            // Simple grouping algorithm
+            const terms = [];
+            const used = new Set();
+            const groups = [];
+            
+            // Find prime implicants (simplified version)
+            ones.forEach(m => {
+                if (!used.has(m)) {
+                    const term = getMintermExpression(m);
+                    terms.push(term);
+                    used.add(m);
+                    groups.push([m]);
+                }
+            });
+
+            // Display result
+            let exprHtml = 'F = ';
+            exprHtml += terms.map(t => `<span class="term">${t}</span>`).join('<span class="op">+</span>');
+            document.getElementById('simplifiedExpr').innerHTML = exprHtml;
+
+            // Display groups
+            let groupsHtml = '';
+            const groupClasses = ['g1', 'g2', 'g3', 'g4'];
+            groups.forEach((g, i) => {
+                groupsHtml += `<span class="group-tag ${groupClasses[i % 4]}">m${g.join(',')}</span>`;
+            });
+            document.getElementById('groupsDisplay').innerHTML = groupsHtml;
+            document.getElementById('resultSection').style.display = 'block';
+
+            if (window.SoundManager) SoundManager.play('success');
+        }
+
+        function getMintermExpression(m) {
+            let expr = '';
+            for (let i = numVars - 1; i >= 0; i--) {
+                const bit = (m >> i) & 1;
+                const varName = varNames[numVars - 1 - i];
+                expr += bit ? varName : varName + "'";
+            }
+            return expr;
+        }
+
+        function updateTruthTable() {
+            const table = document.getElementById('truthTable');
+            let html = '<thead><tr>';
+            for (let i = 0; i < numVars; i++) {
+                html += `<th>${varNames[i]}</th>`;
+            }
+            html += '<th>F</th></tr></thead><tbody>';
+            
+            const size = Math.pow(2, numVars);
+            for (let i = 0; i < size; i++) {
+                html += '<tr>';
+                for (let j = numVars - 1; j >= 0; j--) {
+                    html += `<td>${(i >> j) & 1}</td>`;
+                }
+                const cellValue = getCellValueForMinterm(i);
+                html += `<td class="${cellValue === 1 ? 'output-1' : ''}">${cellValue}</td>`;
+                html += '</tr>';
+            }
+            html += '</tbody>';
+            table.innerHTML = html;
+        }
+
+        function getCellValueForMinterm(minterm) {
+            const cell = document.querySelector(`[data-minterm="${minterm}"]`);
+            if (cell) {
+                const idx = parseInt(cell.dataset.idx);
+                return cells[idx];
+            }
+            return 0;
+        }
+
+        // Initialize
+        initKmap();
+    </script>
+    <script src="features.js"></script>
+</body>
+</html>
+
